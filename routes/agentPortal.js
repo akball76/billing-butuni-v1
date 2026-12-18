@@ -480,7 +480,7 @@ router.post('/pay-invoice', requireAgentSession, express.urlencoded({ extended: 
             amount: result.invoice.amount,
             paymentMethod: `Agen ${result.agent.name}`,
             paidAt: new Date(),
-            companyName: allSettings.company_header || 'ALIJAYA NET',
+            companyName: allSettings.company_header || 'BILLING BUTUNI',
             companyPhone: allSettings.company_phone || '',
             portalUrl,
             customTemplate: template

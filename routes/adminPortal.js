@@ -2911,7 +2911,7 @@ router.get('/billing/:id/print', requireAdminSession, (req, res) => {
   res.render('admin/print_invoice', {
     invoice: inv,
     customer,
-    company: settings.company_header || 'ALIJAYA DIGITAL NETWORK',
+    company: settings.company_header || 'BILLING BUTUNI',
     settings
   });
 });
@@ -2927,7 +2927,7 @@ router.get('/billing/:id/print-thermal', requireAdminSession, (req, res) => {
   res.render('collector/print_thermal', {
     invoice: inv,
     customer,
-    company: settings.company_header || 'ALIJAYA DIGITAL NETWORK',
+    company: settings.company_header || 'BILLING BUTUNI',
     settings,
     collectorName: req.session.adminUsername || 'Admin',
     formatDateLocal,
@@ -2979,7 +2979,7 @@ router.post('/billing/:id/send-pdf-wa', requireAdminSession, async (req, res) =>
     const filename = `Invoice_${inv.id}_${safeName}.pdf`;
     const statusText = inv.status === 'paid' ? 'LUNAS' : 'BELUM BAYAR';
     
-    const caption = `📄 *INVOICE PEMBAYARAN INTERNET*\n\nYth. *${customer.name}*,\nBerikut kami lampirkan dokumen resmi Invoice Pembayaran Internet untuk periode *${periodStr}*.\n\n💰 *Total Tagihan:* Rp ${Number(inv.amount || 0).toLocaleString('id-ID')}\n📌 *Status:* *${statusText}*\n\nTerima kasih telah menggunakan layanan *${settings.company_header || 'ALIJAYA NET'}*!`;
+    const caption = `📄 *INVOICE PEMBAYARAN INTERNET*\n\nYth. *${customer.name}*,\nBerikut kami lampirkan dokumen resmi Invoice Pembayaran Internet untuk periode *${periodStr}*.\n\n💰 *Total Tagihan:* Rp ${Number(inv.amount || 0).toLocaleString('id-ID')}\n📌 *Status:* *${statusText}*\n\nTerima kasih telah menggunakan layanan *${settings.company_header || 'BILLING BUTUNI'}*!`;
 
     const { sendWADocument, whatsappStatus } = await import('../services/whatsappBot.mjs');
     if (whatsappStatus.connection !== 'open') {
@@ -6513,10 +6513,8 @@ router.get('/voice-assistant', requireAdminSession, requireSidebarMenuAccess('vo
 function requireAdminOrVoiceToken(req, res, next) {
   if (req.session?.isAdmin || req.session?.isCashier) return next();
   const token = req.headers['x-api-token'] || req.query?.token || req.body?.apiToken || (req.headers['authorization'] ? req.headers['authorization'].replace('Bearer ', '') : null);
-  if (token === 'alijaya-voice-ai-2026' || req.body?.isAdmin === true) {
-    req.session = req.session || {};
-    req.session.isAdmin = true;
-    req.session.adminUser = { name: 'Alijaya Voice AI', role: 'admin' };
+  const configuredToken = String(getSetting('voice_api_token', '') || '').trim();
+  if (configuredToken && typeof token === 'string' && token === configuredToken) {
     return next();
   }
   return res.redirect('/admin/login');

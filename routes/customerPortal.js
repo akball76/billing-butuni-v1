@@ -2285,7 +2285,7 @@ router.get('/invoice/:id/print', async (req, res) => {
     return res.render('admin/print_invoice', {
       invoice: inv,
       customer,
-      company: settings.company_header || 'ALIJAYA DIGITAL NETWORK',
+      company: settings.company_header || 'BILLING BUTUNI',
       settings,
       lang: 'id',
       t: (key, def) => def || key,
@@ -2316,7 +2316,7 @@ router.get('/invoice/:id/print-thermal', async (req, res) => {
     return res.render('collector/print_thermal', {
       invoice: inv,
       customer,
-      company: settings.company_header || 'ALIJAYA DIGITAL NETWORK',
+      company: settings.company_header || 'BILLING BUTUNI',
       settings,
       collectorName: 'Portal Pelanggan',
       formatDateLocal,
@@ -3353,7 +3353,7 @@ router.post('/payment/callback', express.json({
             amount: checkInv.amount,
             paymentMethod: gateway || 'Online Gateway',
             paidAt: checkInv.paid_at || new Date(),
-            companyName: settings.company_header || 'ALIJAYA NET',
+            companyName: settings.company_header || 'BILLING BUTUNI',
             companyPhone: settings.company_phone || '',
             portalUrl,
             customTemplate: template

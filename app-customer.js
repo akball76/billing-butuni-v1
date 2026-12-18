@@ -179,8 +179,7 @@ app.use((req, res, next) => {
     // Kecualikan webhook eksternal, ACS server TR-069, atau payment gateway callback
     const isWebhook = req.path.startsWith('/api/webhook') || req.path.startsWith('/webhook') || req.path === '/customer/payment/callback';
     const isAcs = req.path.startsWith('/acs');
-    const isVoiceAi = req.path.includes('/voice-assistant') || req.headers['x-api-token'] === 'alijaya-voice-ai-2026';
-    if (isWebhook || isAcs || isVoiceAi) {
+    if (isWebhook || isAcs) {
       return next();
     }
 
@@ -847,7 +846,7 @@ async function trySendWaPaymentSuccess(settings, invoiceId, methodLabel) {
       amount: inv.amount,
       paymentMethod: metode,
       paidAt: inv.paid_at || new Date(),
-      companyName: settings.company_header || 'ALIJAYA NET',
+      companyName: settings.company_header || 'BILLING BUTUNI',
       companyPhone: settings.company_phone || '',
       portalUrl,
       customTemplate: template
@@ -954,7 +953,7 @@ ${sidebarSettingsLink}
 
 Dukungan Anda sangat berarti bagi pengembangan aplikasi Billing RTRW & RADIUS. Semoga rezeki Anda dilipatgandakan dan berkah selalu. Aamiin! 🤲
 
-🏢 *${settings.company_header || 'ALIJAYA NET'}*`;
+🏢 *${settings.company_header || 'BILLING BUTUNI'}*`;
 
   try {
     const whatsappSvc = require('./services/whatsappService');
@@ -2118,7 +2117,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 // Route: Kebijakan Privasi (Privacy Policy) untuk Google Play Store
 app.get(['/privacy-policy', '/privacy', '/kebijakan-privasi', '/privacy.html'], (req, res) => {
   const { getSetting } = require('./config/settingsManager');
-  const company = getSetting('company_header', 'ALIJAYA NET');
+  const company = getSetting('company_header', 'BILLING BUTUNI');
   res.render('privacy', {
     company,
     isLoggedIn: false
@@ -2128,7 +2127,7 @@ app.get(['/privacy-policy', '/privacy', '/kebijakan-privasi', '/privacy.html'], 
 // Route: Syarat & Ketentuan (Terms of Service / TOS) untuk Google Play Store & Pelanggan
 app.get(['/terms-of-service', '/terms', '/tos', '/syarat-ketentuan', '/terms.html'], (req, res) => {
   const { getSetting, getSettings } = require('./config/settingsManager');
-  const company = getSetting('company_header', 'ALIJAYA NET');
+  const company = getSetting('company_header', 'BILLING BUTUNI');
   const settings = getSettings ? getSettings() : {};
   res.render('tos', {
     company,
@@ -2138,12 +2137,12 @@ app.get(['/terms-of-service', '/terms', '/tos', '/syarat-ketentuan', '/terms.htm
 });
 
 // Route download APK Android Pelanggan & Admin
-app.get(['/download/app', '/download/apk', '/downloads/billing-rtrw.apk', '/download/billing-rtrw.apk', '/downloads/AlijayaCustomer.apk', '/download/AlijayaCustomer.apk'], (req, res) => {
+app.get(['/download/app', '/download/apk', '/downloads/billing-rtrw.apk', '/download/billing-rtrw.apk', '/downloads/ButuniCustomer.apk', '/download/ButuniCustomer.apk'], (req, res) => {
   const candidates = [
     path.join(__dirname, 'public', 'downloads', 'billing-rtrw.apk'),
     path.join(__dirname, 'billing-rtrw.apk'),
-    path.join(__dirname, 'public', 'downloads', 'AlijayaCustomer.apk'),
-    path.join(__dirname, 'AlijayaCustomer.apk')
+    path.join(__dirname, 'public', 'downloads', 'ButuniCustomer.apk'),
+    path.join(__dirname, 'ButuniCustomer.apk')
   ];
 
   const targetPath = candidates.find(p => fs.existsSync(p));
@@ -2396,7 +2395,7 @@ app.get('/app/connect', (req, res) => {
   const settings = getSettingsWithCache();
   const cid = String(req.query.cid || '').trim();
   const serverUrl = `${req.protocol}://${req.get('host')}`;
-  const companyName = settings.company_header || 'ALIJAYA DIGITAL NETWORK';
+  const companyName = settings.company_header || 'BILLING BUTUNI';
   const companyPhone = settings.company_phone || '';
   res.render('app_connect', {
     companyName,
@@ -2412,7 +2411,7 @@ const nocService = require('./services/nocService');
 app.get(['/noc', '/display/noc'], (req, res) => {
   const settings = getSettingsWithCache();
   const routers = nocService.getNocRouters();
-  const companyName = settings.company_header || settings.company_name || 'ALIJAYA NET';
+  const companyName = settings.company_header || settings.company_name || 'BILLING BUTUNI';
   res.render('admin/mikrotik_display', {
     title: 'NOC Live Wallboard',
     company: companyName,
@@ -2538,7 +2537,7 @@ function requireVoiceApiAuth(req, res, next) {
   if (configuredToken && token && String(token).trim() === configuredToken) {
     req.session = req.session || {};
     req.session.isAdmin = true;
-    req.session.adminUser = req.session.adminUser || { name: 'Alijaya Voice AI', role: 'admin' };
+    req.session.adminUser = req.session.adminUser || { name: 'Butuni Voice AI', role: 'admin' };
     return next();
   }
   logger.warn(`[Security Alert] Unauthorized Voice AI API request from IP: ${req.ip}`);

@@ -1153,11 +1153,6 @@
           <span id="audio-btn-text">Audio</span>
         </button>
 
-        <!-- Download APK Android TV -->
-        <a href="/alijaya-noc-tv-v1.0.0.apk" class="btn-noc" download title="Download APK Khusus Android TV / STB" style="border-color: rgba(0,242,254,0.4); color: var(--cyan);">
-          <i class="bi bi-tv"></i>
-          <span>APK TV</span>
-        </a>
 
         <!-- Fullscreen Button -->
         <button class="btn-noc" onclick="toggleFullscreen()" title="Masuk Mode Layar Penuh (F11)">
@@ -1606,7 +1601,7 @@
         text.textContent = 'Voice: ON';
         hud.classList.add('active');
         document.getElementById('ai-hud-msg').textContent = 'AI Voice aktif • Siap memantau';
-        speakNocVoice('Asisten Suara NOC Alijaya Net aktif. Sistem siap memantau jaringan.');
+        speakNocVoice('Asisten Suara NOC BILLING BUTUNI aktif. Sistem siap memantau jaringan.');
       } else {
         btn.classList.remove('active');
         icon.className = 'bi bi-mic';
@@ -1871,7 +1866,7 @@
       startPolling();
 
       // Android TV Leanback detection: hide unnecessary desktop buttons on TV screen
-      if (navigator.userAgent.includes('AlijayaNocTV')) {
+      if (navigator.userAgent.includes('ButuniNocTV')) {
         const apkBtn = document.querySelector('a[href*="noc-tv"]');
         if (apkBtn) apkBtn.style.display = 'none';
         const exitBtn = document.querySelector('a[href="/admin/mikrotik"]');

@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # RTRWNET AI SysAdmin Upgrade Script
 # Safely handles Linux OS updates and Node.js LTS runtime upgrades with native C++ module recompilation
-# Author: ALIJAYA NET SysAdmin AI Agent
 
 set -e
 

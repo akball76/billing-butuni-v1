@@ -167,7 +167,7 @@ async function buildDynamicQrisJpgBuffer(staticPayload, amount, options = {}) {
     const { getSetting } = require('../config/settingsManager');
 
     const parsed = extractMerchantInfo(staticPayload);
-    const mName = String(options.merchantName || getSetting('company_header', '') || parsed.merchantName || 'ALIJAYA NET').trim().toUpperCase();
+    const mName = String(options.merchantName || getSetting('company_header', '') || parsed.merchantName || 'BILLING BUTUNI').trim().toUpperCase();
     const mCity = String(options.merchantCity || parsed.merchantCity || 'INDRAMAYU').trim().toUpperCase();
     const nmid = String(options.nmid || parsed.nmid || '').trim();
     const nmidText = nmid ? `NMID: ${nmid} • ${mCity}` : mCity;

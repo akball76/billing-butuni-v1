@@ -187,7 +187,7 @@ class MorningBriefingService {
     const dateStr = now.toLocaleDateString('id-ID', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     const timeStr = now.toLocaleTimeString('id-ID', { timeZone: tz, hour: '2-digit', minute: '2-digit' }).replace('.', ':');
 
-    let msg = `☀️ *MORNING EXECUTIVE BRIEFING — ALIJAYA NET*\n`;
+    let msg = `☀️ *MORNING EXECUTIVE BRIEFING — BILLING BUTUNI*\n`;
     msg += `📅 *${dateStr}* | ⏰ *${timeStr} WIB*\n\n`;
 
     // 1. KEUANGAN
@@ -272,7 +272,7 @@ class MorningBriefingService {
         soundboxSvc.queueSoundboxEvent({
           type: 'morning_briefing',
           title: 'Morning Briefing',
-          speechText: 'Selamat pagi Admin Alijaya Net. Laporan eksekutif pagi telah dikirim ke Telegram Anda.',
+          speechText: 'Selamat pagi Admin BILLING BUTUNI. Laporan eksekutif pagi telah dikirim ke Telegram Anda.',
           amount: 0,
           customerName: 'System'
         });

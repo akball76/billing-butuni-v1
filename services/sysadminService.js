@@ -13,7 +13,7 @@ const PROJECT_ROOT = path.join(__dirname, '..');
 function runShell(command, cwd = PROJECT_ROOT, timeout = 30000) {
   return new Promise((resolve) => {
     const isLinux = process.platform === 'linux';
-    const nvmPath = isLinux ? `${process.env.HOME || '/home/alijaya'}/.nvm/versions/node/v22.23.5/bin:${process.env.HOME || '/home/alijaya'}/.nvm/versions/node/v20.20.2/bin:` : '';
+    const nvmPath = isLinux ? `${process.env.HOME || require('node:os').homedir()}/.nvm/versions/node/v22.23.5/bin:${process.env.HOME || require('node:os').homedir()}/.nvm/versions/node/v20.20.2/bin:` : '';
     const env = {
       ...process.env,
       DEBIAN_FRONTEND: 'noninteractive',

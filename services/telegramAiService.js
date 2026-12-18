@@ -498,8 +498,8 @@ async function callOpenAiCompatibleApi({
   }
 
   if (cleanBaseUrl.includes('openrouter.ai')) {
-    headers['HTTP-Referer'] = 'https://alijayanet.net';
-    headers['X-Title'] = 'Alijaya Billing System';
+    headers['HTTP-Referer'] = 'https://butunidigitalnetworking.com';
+    headers['X-Title'] = 'BILLING BUTUNI';
   }
 
   const response = await axios.post(url, payload, {
@@ -741,11 +741,11 @@ function cleanAiResponse(text) {
   cleaned = cleaned.replace(/\s*[─—\-_=]{2,}$/gm, '');
 
   // 3. Hapus header bot / perusahaan di awal
-  cleaned = cleaned.replace(/^(?:🏢|🤖|🌐|💬)?\s*\*?(?:ALIJAYA|AliJaya|RTRWNET|RTRW-?Net|Asisten AI|Asisten Virtual|Bot Billing|Portal Billing)[^\n*]*\*?\n+[─—\-_=]{2,}\n*/gi, '');
-  cleaned = cleaned.replace(/^(?:🏢|🤖|🌐|💬)?\s*\*?(?:ALIJAYA|AliJaya|RTRWNET|RTRW-?Net|Asisten AI|Asisten Virtual)[^\n*]*\*?\n+/gi, '');
+  cleaned = cleaned.replace(/^(?:🏢|🤖|🌐|💬)?\s*\*?(?:BILLING BUTUNI|BUTUNI|RTRWNET|RTRW-?Net|Asisten AI|Asisten Virtual|Bot Billing|Portal Billing)[^\n*]*\*?\n+[─—\-_=]{2,}\n*/gi, '');
+  cleaned = cleaned.replace(/^(?:🏢|🤖|🌐|💬)?\s*\*?(?:BILLING BUTUNI|BUTUNI|RTRWNET|RTRW-?Net|Asisten AI|Asisten Virtual)[^\n*]*\*?\n+/gi, '');
 
   // 4. Hapus footer template atau slogan
-  cleaned = cleaned.replace(/\n+[─—\-_=]{2,}\n+.*(?:Internet Tanpa Batas|AliJaya|ALIJAYA|Semoga membantu|Ada yang bisa dibantu lagi).*$/gi, '');
+  cleaned = cleaned.replace(/\n+[─—\-_=]{2,}\n+.*(?:Internet Tanpa Batas|BILLING BUTUNI|BUTUNI|Semoga membantu|Ada yang bisa dibantu lagi).*$/gi, '');
   cleaned = cleaned.replace(/\n+(?:Semoga membantu!?|Semoga informasinya bermanfaat!?|Ada yang bisa dibantu lagi\??|Ada hal lain yang perlu ditanyakan\??|Salam hangat,?[^\n]*)$/gi, '');
 
   // 5. HAPUS SEMUA EMOJI & SIMBOL GRAFIS (lingkaran 🟢 🔴 🟡 ⚪ ⚠️ 📡 📶 💡 🤖 🧾 💳 ❌ ✅ dll.)

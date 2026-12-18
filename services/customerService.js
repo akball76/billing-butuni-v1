@@ -801,7 +801,7 @@ async function topupCustomerBalance(customerId, amount, note = '', actorName = '
               `💳 *Total Saldo Sekarang:* Rp ${after.toLocaleString('id-ID')}\n` +
               `📝 *Keterangan:* ${note || 'Setor Tunai / Manual'}\n` +
               `👤 *Diterima oleh:* ${actorName}\n\n` +
-              `Saldo dapat langsung digunakan untuk pembelian pulsa, paket data, voucher, atau token PLN di portal/aplikasi Alijaya. Terima kasih!`
+              `Saldo dapat langsung digunakan untuk pembelian pulsa, paket data, voucher, atau token PLN di portal/aplikasi BILLING BUTUNI. Terima kasih!`
             : `⚠️ *PENYESUAIAN SALDO DOMPET*\n\n` +
               `Halo *${customer.name}*,\n` +
               `Terdapat penyesuaian/pemotongan saldo dompet Anda oleh pihak admin.\n\n` +

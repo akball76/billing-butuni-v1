@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# ALIJAYA NET - Linux Server Security & Forensic Audit Script
+# BILLING BUTUNI - Linux Server Security & Forensic Audit Script
 # Memindai backdoor, crontab asing, kunci SSH liar, proses aneh & koneksi luar
 # ==============================================================================
 
 echo "=================================================================="
-echo "🛡️  AUDIT KEAMANAN SERVER LINUX - ALIJAYA NET"
+echo "🛡️  AUDIT KEAMANAN SERVER LINUX - BILLING BUTUNI"
 echo "🕒  Waktu Pemeriksaan: $(date)"
 echo "=================================================================="
 

@@ -32,4 +32,4 @@ Pasang [Node.js 22](https://nodejs.org/en/download) beserta npm. Gunakan Git unt
 
 ## Lisensi
 
-Diadaptasi dari [Alijaya Net](https://git.alijaya.com/alijayanet/billing-rtrw.git), revisi 7a47954. Pemberitahuan hak cipta dan lisensi ISC disertakan di [LICENSE](LICENSE).
+[Butuni Digital Networking](https://butunidigitalnetworking.com) · BILLING BUTUNI. Pemberitahuan hak cipta dan lisensi ISC disertakan di [LICENSE](LICENSE).
