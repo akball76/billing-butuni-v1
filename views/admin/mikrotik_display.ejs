@@ -275,6 +275,7 @@
     }
 
     .ctrl-select {
+      color-scheme: dark;
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--card-border);
       color: #ffffff;
@@ -286,6 +287,10 @@
       cursor: pointer;
       outline: none;
       transition: all 0.2s;
+    }
+    .ctrl-select option {
+      background-color: var(--bg-surface);
+      color: var(--text);
     }
     .ctrl-select:focus {
       border-color: var(--cyan);
