@@ -35,6 +35,15 @@
       --tech-corner: #00f2fe;
     }
 
+    [data-theme="butuni"] {
+      --bg:#061c28; --bg-surface:#092533; --card-bg:#102e3d;
+      --card-border:#254758; --card-border-hover:#36adab;
+      --text-muted:#b5ced7; --text-dim:#93b2c0;
+      --cyan:#69e6d0; --cyan-glow:#4dcfb02b; --emerald:#4addab;
+      --blue:#6fbfff; --purple:#b1acff; --amber:#ffd077;
+      --rose:#ff8395; --tech-corner:transparent;
+    }
+
     [data-theme="matrix"] {
       --bg: #020d06;
       --bg-surface: #051a0d;
@@ -1109,7 +1118,8 @@
         <!-- Theme Selector (FanRuan Style) -->
         <div class="ctrl-select-wrap">
           <select id="theme-selector" class="ctrl-select" onchange="switchTheme(this.value)" title="Pilih Tema Visual NOC">
-            <option value="cyberpunk" selected>🎨 Cyberpunk</option>
+            <option value="butuni" selected>Butuni</option>
+            <option value="cyberpunk">🎨 Cyberpunk</option>
             <option value="matrix">🟢 Matrix</option>
             <option value="sapphire">🔷 Sapphire</option>
             <option value="amoled">⚫ AMOLED</option>
@@ -1818,7 +1828,7 @@
 
     // FanRuan Visual Themes Switcher
     function switchTheme(theme) {
-      if (!theme) theme = 'cyberpunk';
+      if (!theme) theme = 'butuni';
       document.documentElement.setAttribute('data-theme', theme);
       try {
         localStorage.setItem('noc_theme', theme);
@@ -1858,7 +1868,7 @@
     // On DOM Ready
     document.addEventListener('DOMContentLoaded', () => {
       try {
-        const savedTheme = localStorage.getItem('noc_theme') || 'cyberpunk';
+        const savedTheme = localStorage.getItem('noc_theme') || 'butuni';
         switchTheme(savedTheme);
       } catch (_) {}
       startClock();

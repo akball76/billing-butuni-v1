@@ -337,6 +337,11 @@
       font-size: 6.8px;
     }
 
+    @media screen {
+      body {background:#081e2c}
+      .screen-controls {background:#102e3d;border-color:#2b4a59}
+      .sheet-preview {overflow-x:auto;max-width:100%;padding-bottom:12px}
+    }
     @media print {
       body {
         background: #ffffff !important;
@@ -423,6 +428,7 @@
     </div>
   </div>
 
+  <div class="sheet-preview" tabindex="0" role="region" aria-label="Pratinjau stiker A4">
   <!-- Printable Sheets (Auto breaks pages if items > 10) -->
   <% 
     const STICKERS_PER_PAGE = 10;
@@ -508,5 +514,6 @@
     </div>
   <% } %>
 
+  </div>
 </body>
 </html>

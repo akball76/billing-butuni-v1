@@ -315,7 +315,7 @@
     </div>
 
     <!-- AI Self-Healing & Auto-Repair Card -->
-    <div class="card mb16" style="background: linear-gradient(135deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.9)); border: 1px solid rgba(56, 189, 248, 0.2);">
+    <div class="card mb16" style="background: var(--bg2); border: 1px solid rgba(56, 189, 248, 0.2);">
       <div class="card-bd" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
         <div>
           <div style="display:flex; align-items:center; gap:8px;">
@@ -339,13 +339,13 @@
           </button>
         </div>
       </div>
-      <div id="aiHealResultArea" style="display:none; padding:12px 16px; border-top:1px solid rgba(255,255,255,0.08); background:rgba(0,0,0,0.2);">
-        <div id="aiHealResultContent" class="fs12" style="color:#e2e8f0; line-height:1.6;"></div>
+      <div id="aiHealResultArea" style="display:none; padding:12px 16px; border-top:1px solid rgba(255,255,255,0.08); background:var(--bg3);">
+        <div id="aiHealResultContent" class="fs12" style="color:var(--text); line-height:1.6;"></div>
       </div>
     </div>
 
     <!-- AI Security Watchdog & Voice Brute-Force Alert Card -->
-    <div class="card mb16" style="background: linear-gradient(135deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.9)); border: 1px solid rgba(239, 68, 68, 0.3);">
+    <div class="card mb16" style="background: var(--bg2); border: 1px solid rgba(239, 68, 68, 0.3);">
       <div class="card-bd" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
         <div>
           <div style="display:flex; align-items:center; gap:8px;">
@@ -364,13 +364,13 @@
           <button id="btnCheckSecurity" onclick="loadSecurityWatchdogStatus()" class="btn btn-g btn-sm">
             <i class="bi bi-shield-check"></i> Cek Status Keamanan
           </button>
-          <button id="btnTestSecurityAlert" onclick="testSecurityVoiceAlert()" class="btn btn-sm" style="background:rgba(239, 68, 68, 0.2); border:1px solid #ef4444; color:#fca5a5;">
+          <button id="btnTestSecurityAlert" onclick="testSecurityVoiceAlert()" class="btn btn-sm" style="background:rgba(239, 68, 68, 0.2); border:1px solid #ef4444; color:var(--danger);">
             <i class="bi bi-megaphone-fill"></i> Tes Sirine & Suara
           </button>
         </div>
       </div>
-      <div id="securityStatusArea" style="display:none; padding:12px 16px; border-top:1px solid rgba(255,255,255,0.08); background:rgba(0,0,0,0.2);">
-        <div id="securityStatusContent" class="fs12" style="color:#e2e8f0; line-height:1.6;"></div>
+      <div id="securityStatusArea" style="display:none; padding:12px 16px; border-top:1px solid rgba(255,255,255,0.08); background:var(--bg3);">
+        <div id="securityStatusContent" class="fs12" style="color:var(--text); line-height:1.6;"></div>
       </div>
     </div>
 
@@ -805,7 +805,7 @@
   }, 30000);
 
   // GenieACS Settings Form Handler
-  document.getElementById('genieacsSettingsForm').addEventListener('submit', async function(e) {
+  document.getElementById('genieacsSettingsForm')?.addEventListener('submit', async function(e) {
     e.preventDefault();
     
     const formData = {
@@ -876,13 +876,13 @@
 
   // Modal Functions
   function openGenieACSSettings() {
-    document.getElementById('genieacsModalOverlay').classList.add('show');
-    document.getElementById('genieacsModal').classList.add('show');
+    document.getElementById('genieacsModalOverlay')?.classList.add('show');
+    document.getElementById('genieacsModal')?.classList.add('show');
   }
 
   function closeGenieACSSettings() {
-    document.getElementById('genieacsModalOverlay').classList.remove('show');
-    document.getElementById('genieacsModal').classList.remove('show');
+    document.getElementById('genieacsModalOverlay')?.classList.remove('show');
+    document.getElementById('genieacsModal')?.classList.remove('show');
   }
 
   async function saveGenieACSSettingsModal() {

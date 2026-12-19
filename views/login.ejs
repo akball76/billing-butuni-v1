@@ -13,7 +13,7 @@
   
   <link rel="stylesheet" href="/css/style.css">
   <link rel="manifest" href="/manifest.webmanifest">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="theme-color" content="#082534">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -685,6 +685,7 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="/css/butuni.css">
 </head>
 
 <body>
@@ -777,14 +778,6 @@
 
   <!-- Hero & Login Section -->
   <section class="hero-section" id="hero">
-    <svg class="fiber-lines" aria-hidden="true" viewBox="0 0 1440 210" preserveAspectRatio="none" fill="none">
-      <defs><linearGradient id="fiber"><stop stop-color="#2eaaff"/><stop offset=".55" stop-color="#818cf8"/><stop offset="1" stop-color="#4778ff"/></linearGradient></defs>
-      <g stroke="url(#fiber)" opacity=".25">
-        <% for (let n=0; n<23; n++) { %>
-          <path d="M0 <%= 110+n*5 %> C390 <%= 365-n*5 %> 660 <%= 20+n*9 %> 990 155 S1310 <%= 100+n*6 %> 1440 <%= 15+n*5 %>"/>
-        <% } %>
-      </g>
-    </svg>
     <div class="container portal-grid">
         <div class="hero-copy">
           <div class="d-inline-flex align-items-center gap-2 rounded-pill net-badge-base <%= netBadgeClass %>">
@@ -796,7 +789,7 @@
           <% } %>
           <h1 class="hero-title">
             <% if (settings.portal_hero_title) { %><%= settings.portal_hero_title %><% } else { %>
-              Internet cepat,<br><span>tanpa batas kuota.</span>
+              Internet cepat,<br><span>dekat dengan Anda.</span>
             <% } %>
           </h1>
           <p class="hero-subtitle"><%= settings.portal_hero_subtitle || 'Pilih paket internet fiber optik untuk rumah atau usaha Anda. Pantau tagihan dan kelola layanan di satu tempat.' %></p>
@@ -814,8 +807,8 @@
               <div class="stat-label"><%= settings.portal_stat_1_label || 'Fiber Optic' %></div>
             </div>
             <div class="stat-item">
-              <div class="stat-number"><i class="bi bi-infinity text-success me-1"></i> <%= settings.portal_stat_2_val || 'No FUP' %></div>
-              <div class="stat-label"><%= settings.portal_stat_2_label || 'Bebas Kuota' %></div>
+              <div class="stat-number"><i class="bi bi-box-seam text-success me-1"></i> <%= settings.portal_stat_2_val || 'Fleksibel' %></div>
+              <div class="stat-label"><%= settings.portal_stat_2_label || 'Pilihan Paket' %></div>
             </div>
             <div class="stat-item">
               <div class="stat-number"><i class="bi bi-shield-lock-fill text-warning me-1"></i> <%= settings.portal_stat_3_val || '99.9%' %></div>
@@ -985,7 +978,7 @@
         <div class="col-md-6 col-lg-3">
           <div class="glass-card feature-box">
             <div class="feature-icon-wrapper">
-              <i class="bi bi-infinity text-success"></i>
+              <i class="bi bi-box-seam text-success"></i>
             </div>
             <h4 class="feature-title">True Unlimited</h4>
             <p class="feature-desc">

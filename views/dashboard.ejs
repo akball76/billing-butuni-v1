@@ -732,6 +732,7 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="/css/butuni.css">
 </head>
 
 <body>
@@ -793,33 +794,40 @@
         <i class="bi bi-info-circle me-2"></i> <%= notif.text %>
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
       </div>
-      <script>setTimeout(() => { var a = document.getElementById('notif-alert'); if (a) a.classList.remove('show'); }, 4000);</script>
+      <script>setTimeout(() => { var a = document.getElementById('notif-alert'); if (a) a.remove(); }, 4000);</script>
     <% } %>
 
     <!-- PROMO SLIDES CAROUSEL -->
-    <div id="promoCarousel" class="carousel slide carousel-fade mb-4" data-bs-ride="carousel" data-bs-interval="5000" style="border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.3); border:1px solid var(--card-border);">
-      <div class="carousel-inner">
-        <div class="carousel-item active">
-          <div style="background: linear-gradient(135deg, #6366f1 0%, #3b82f6 100%); aspect-ratio: 16/6; min-height: 110px; display: flex; align-items: center; justify-content: center; color: white; font-size: 18px; font-weight: bold;">
-            <i class="bi bi-wifi me-2"></i><span>Selamat Datang di Portal Pelanggan</span>
-          </div>
-        </div>
-      </div>
+    <div id="promoCarousel" hidden class="carousel slide carousel-fade mb-4 rounded-4 overflow-hidden">
+      <div class="carousel-inner"></div>
     </div>
     <script>
       fetch('/customer/api/promo-slides')
         .then(r => r.json())
         .then(slides => {
-          if (slides && slides.length > 0) {
-            const inner = document.querySelector('#promoCarousel .carousel-inner');
-            inner.innerHTML = slides.map((s, i) => `
-              <div class="carousel-item ${i === 0 ? 'active' : ''}">
-                <a href="${s.url || '#'}" ${s.open_in_new_tab ? 'target="_blank"' : ''}>
-                  <img src="${s.image_path}" alt="${s.title || 'Promo'}" style="width:100%; aspect-ratio:16/6; object-fit:cover;">
-                </a>
-              </div>
-            `).join('');
+          if (!Array.isArray(slides) || !slides.length) return;
+          const carousel = document.getElementById('promoCarousel');
+          const inner = carousel.querySelector('.carousel-inner');
+          for (const slide of slides) {
+            const item = document.createElement('div');
+            item.className = inner.childElementCount ? 'carousel-item' : 'carousel-item active';
+            const link = document.createElement('a');
+            link.href = slide.url || '#';
+            if (!['http:', 'https:'].includes(link.protocol)) link.href = '#';
+            if (slide.open_in_new_tab) {
+              link.target = '_blank';
+              link.rel = 'noopener noreferrer';
+            }
+            const image = new Image();
+            image.src = slide.image_path;
+            image.alt = slide.title || 'Promo';
+            image.style.cssText = 'width:100%;aspect-ratio:16/6;object-fit:cover';
+            link.append(image);
+            item.append(link);
+            inner.append(item);
           }
+          carousel.hidden = false;
+          window.bootstrap?.Carousel.getOrCreateInstance(carousel, {interval:5000, ride:'carousel'});
         }).catch(() => {});
     </script>
 
@@ -842,9 +850,9 @@
             <%= t('customer.dashboard.hello', 'Halo') %>, <%= profile ? profile.name : customer.phone %> 👋
           </h3>
           <p class="text-muted small mb-0 d-flex align-items-center gap-2">
-            <span><i class="bi bi-reception-4 text-success"></i> Sinyal Optik: <strong><%= customer.rxPower || '-20 dBm' %></strong></span>
+            <span><i class="bi bi-reception-4 text-success"></i> Sinyal Optik: <strong><%= customer.rxPower || '—' %></strong></span>
             <span>•</span>
-            <span><i class="bi bi-hdd-network text-info"></i> <%= customer.pppoeUsername || 'PPPoE Active' %></span>
+            <span><i class="bi bi-hdd-network text-info"></i> <%= customer.pppoeUsername || '—' %></span>
           </p>
         </div>
 

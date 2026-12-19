@@ -129,7 +129,7 @@
               <label class="fl"><%= t('admin.login.username', 'Username') %></label>
               <div style="position:relative">
                 <i class="bi bi-person" style="position:absolute;left:13px;top:10px;color:var(--muted)"></i>
-                <input class="fc" name="username" placeholder="admin" required style="padding-left:40px">
+                <input class="fc" autocomplete="username" name="username" placeholder="admin" required style="padding-left:40px">
               </div>
             </div>
 
@@ -137,7 +137,7 @@
               <label class="fl"><%= t('admin.login.password', 'Password') %></label>
               <div style="position:relative">
                 <i class="bi bi-key" style="position:absolute;left:13px;top:10px;color:var(--muted)"></i>
-                <input class="fc" type="password" name="password" placeholder="••••••••" required
+                <input class="fc" type="password" autocomplete="current-password" name="password" placeholder="••••••••" required
                   style="padding-left:40px">
               </div>
             </div>

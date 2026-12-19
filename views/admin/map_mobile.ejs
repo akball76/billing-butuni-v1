@@ -9,7 +9,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body, html { width: 100%; height: 100%; overflow: hidden; background: #0F172A; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #F8FAFC; }
+    body, html { width: 100%; height: 100%; overflow: hidden; background: #081e2c; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #F8FAFC; }
     
     #map { width: 100%; height: 100%; z-index: 1; background: #0b1120; }
     
@@ -36,7 +36,7 @@
     }
     .stat-chip {
       flex: 1;
-      background: #1E293B;
+      background: #102e3d;
       border: 1px solid #334155;
       border-radius: 10px;
       padding: 6px 8px;
@@ -68,7 +68,7 @@
     }
     .search-input {
       width: 100%;
-      background: #1E293B;
+      background: #102e3d;
       border: 1px solid #334155;
       color: #F8FAFC;
       border-radius: 10px;
@@ -91,7 +91,7 @@
     .filter-pills::-webkit-scrollbar { display: none; }
     .pill-btn {
       padding: 4px 10px;
-      background: #1E293B;
+      background: #102e3d;
       border: 1px solid #334155;
       border-radius: 20px;
       color: #94A3B8;
@@ -101,7 +101,7 @@
       cursor: pointer;
     }
     .pill-btn.active {
-      background: #2563EB;
+      background: #00796c;
       border-color: #3B82F6;
       color: #FFFFFF;
     }
@@ -115,7 +115,7 @@
       width: 46px;
       height: 46px;
       border-radius: 50%;
-      background: #2563EB;
+      background: #00796c;
       color: #FFFFFF;
       border: none;
       box-shadow: 0 4px 15px rgba(37,99,235,0.5);
@@ -126,7 +126,7 @@
       cursor: pointer;
     }
     .btn-gps:active {
-      background: #1D4ED8;
+      background: #006254;
       transform: scale(0.95);
     }
 
@@ -145,7 +145,7 @@
       border: 2px solid #FFFFFF;
     }
     .onu-marker-active {
-      background: #2563EB;
+      background: #00796c;
       color: #FFF;
       border-radius: 50%;
       width: 26px;
@@ -196,7 +196,7 @@
 
     /* Popups */
     .leaflet-popup-content-wrapper {
-      background: #1E293B !important;
+      background: #102e3d !important;
       color: #F8FAFC !important;
       border-radius: 16px !important;
       border: 1px solid #334155 !important;
@@ -211,7 +211,7 @@
       max-width: 280px;
     }
     .leaflet-popup-tip {
-      background: #1E293B !important;
+      background: #102e3d !important;
     }
     .pop-title {
       font-size: 14px;
@@ -263,7 +263,7 @@
       cursor: pointer;
     }
     .btn-wa { background: #16A34A; color: #FFF; }
-    .btn-dir { background: #2563EB; color: #FFF; }
+    .btn-dir { background: #00796c; color: #FFF; }
   </style>
 </head>
 <body>
@@ -547,7 +547,7 @@
             radius: 9,
             color: '#FFFFFF',
             weight: 3,
-            fillColor: '#2563EB',
+            fillColor: '#00796c',
             fillOpacity: 1
           }).addTo(map);
           userLocMarker.bindPopup("<b>📍 Lokasi Anda Saat Ini</b>").openPopup();

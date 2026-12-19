@@ -78,6 +78,37 @@
     <!-- ═══════════════════════════════════════════════════════ -->
     <div id="dashboard-section">
 
+      <!-- Billing Stats -->
+      <% if (typeof billing !== 'undefined' && billing) { %>
+      <section class="overview">
+        <a class="revenue" href="/admin/billing">
+          <span><i class="bi bi-wallet2"></i> <%= t('admin.dashboard.revenue_month','Pendapatan Bulan Ini') %></span>
+          <b>Rp <%= billing.thisMonth.toLocaleString('id-ID') %></b>
+          <span class="rev-link"><%= lang==='en'?'View invoices':'Lihat tagihan' %> <i class="bi bi-arrow-up-right"></i></span>
+        </a>
+        <div class="ledger">
+          <a class="sc p" href="/admin/customers">
+          <i class="bi bi-people sc-icon"></i>
+          <div class="sc-label"><%= t('admin.dashboard.active_customers', 'Pelanggan Aktif') %></div>
+          <div class="sc-val"><%= custStats ? custStats.active : 0 %></div>
+          <div class="sc-sub"><%= t('admin.dashboard.from', 'Dari') %> <%= custStats ? custStats.total : 0 %> <%= t('admin.dashboard.total_customers_suffix', 'total pelanggan') %></div>
+        </a>
+        <a class="sc d" href="/admin/billing?status=unpaid">
+          <i class="bi bi-hourglass sc-icon"></i>
+          <div class="sc-label"><%= t('admin.dashboard.unpaid_invoices', 'Tagihan Belum Bayar') %></div>
+          <div class="sc-val"><%= billing.unpaidCount %></div>
+          <div class="sc-sub"><%= t('admin.dashboard.awaiting_payment', 'Menunggu pembayaran') %></div>
+        </a>
+        <a class="sc w" href="/admin/reports">
+          <i class="bi bi-bar-chart-line sc-icon"></i>
+          <div class="sc-label"><%= t('admin.dashboard.total_receivable', 'Total Piutang') %></div>
+          <div class="sc-val" style="font-size:20px">Rp&nbsp;<%= billing.pendingAmount.toLocaleString('id-ID') %></div>
+          <div class="sc-sub"><%= t('admin.dashboard.not_collected', 'Belum tertagih') %></div>
+        </a>
+      </div>
+      </section>
+      <% } %>
+
       <!-- ONU Stats -->
       <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">
         <i class="bi bi-router"></i> <%= t('admin.dashboard.onu_status_title', 'Status ONU') %>
@@ -108,39 +139,6 @@
           <div class="sc-sub"><%= t('admin.dashboard.needs_attention', 'Perlu perhatian') %></div>
         </div>
       </div>
-
-      <!-- Billing Stats -->
-      <% if (typeof billing !== 'undefined' && billing) { %>
-      <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin:20px 0 10px">
-        <i class="bi bi-receipt"></i> <%= t('admin.dashboard.billing_summary_month', 'Ringkasan Billing Bulan Ini') %>
-      </div>
-      <div class="stat-grid">
-        <div class="sc s" style="cursor:pointer" onclick="location.href='/admin/billing'">
-          <i class="bi bi-cash-stack sc-icon"></i>
-          <div class="sc-label"><%= t('admin.dashboard.revenue_month', 'Pendapatan Bulan Ini') %></div>
-          <div class="sc-val" style="font-size:20px">Rp&nbsp;<%= billing.thisMonth.toLocaleString('id-ID') %></div>
-          <div class="sc-sub"><%= t('admin.dashboard.collected', 'Sudah terkumpul') %></div>
-        </div>
-        <div class="sc p" style="cursor:pointer" onclick="location.href='/admin/customers'">
-          <i class="bi bi-people sc-icon"></i>
-          <div class="sc-label"><%= t('admin.dashboard.active_customers', 'Pelanggan Aktif') %></div>
-          <div class="sc-val"><%= custStats ? custStats.active : 0 %></div>
-          <div class="sc-sub"><%= t('admin.dashboard.from', 'Dari') %> <%= custStats ? custStats.total : 0 %> <%= t('admin.dashboard.total_customers_suffix', 'total pelanggan') %></div>
-        </div>
-        <div class="sc d" style="cursor:pointer" onclick="location.href='/admin/billing?status=unpaid'">
-          <i class="bi bi-hourglass sc-icon"></i>
-          <div class="sc-label"><%= t('admin.dashboard.unpaid_invoices', 'Tagihan Belum Bayar') %></div>
-          <div class="sc-val"><%= billing.unpaidCount %></div>
-          <div class="sc-sub"><%= t('admin.dashboard.awaiting_payment', 'Menunggu pembayaran') %></div>
-        </div>
-        <div class="sc w" style="cursor:pointer" onclick="location.href='/admin/reports'">
-          <i class="bi bi-bar-chart-line sc-icon"></i>
-          <div class="sc-label"><%= t('admin.dashboard.total_receivable', 'Total Piutang') %></div>
-          <div class="sc-val" style="font-size:20px">Rp&nbsp;<%= billing.pendingAmount.toLocaleString('id-ID') %></div>
-          <div class="sc-sub"><%= t('admin.dashboard.not_collected', 'Belum tertagih') %></div>
-        </div>
-      </div>
-      <% } %>
 
       <!-- Row: Donut + Recent Devices -->
       <div class="dash-main-grid">
@@ -540,13 +538,16 @@ async function loadStats() {
 // ── DONUT CHART ────────────────────────────────────────────────
 function updateDonut(online, offline) {
   const ctx = document.getElementById('donutChart');
+  ctx.parentElement.classList.toggle('empty-ring', !online && !offline);
+  if (!window.Chart) return;
   if (donutChart) { donutChart.data.datasets[0].data = [online, offline]; donutChart.update(); return; }
   donutChart = new Chart(ctx, {
     type: 'doughnut',
     data: {
+      labels: ['Online','Offline'],
       datasets: [{
         data: [online, offline],
-        backgroundColor: ['#3fb950', '#f85149'],
+        backgroundColor: ['#11b89b', '#ed6a64'],
         borderWidth: 0,
         hoverOffset: 4
       }]
@@ -611,6 +612,7 @@ async function loadDevices() {
       if (legOff) legOff.textContent = off;
       if (donutPct) donutPct.textContent = (tot > 0 ? Math.round(on / tot * 100) : 0) + '%';
       updateDonut(on, off);
+      renderOfflineList(devicesData.filter(d => d.status === 'offline').slice(0,5));
     }
 
     document.getElementById('device-count').textContent = devicesData.length + I18N.devicesSuffix;
@@ -708,12 +710,13 @@ async function loadDevices() {
       });
     }
 
-    // Update offline list on dashboard
-    renderOfflineList(devicesData.filter(d => d.status === 'offline').slice(0, 5));
     // AUTO-REFRESH DISABLED: scheduleFastRefreshIfNeeded() is intentionally removed
     // Dashboard will not auto-refresh during sync operations
 
   } catch(e) {
+    if (!document.getElementById('search-device')?.value && document.getElementById('filter-status')?.value==='all') {
+      document.getElementById('offline-list').textContent = I18N.errorLoadData;
+    }
     tbody.innerHTML = '<tr><td colspan="7" class="text-center" style="padding:32px;color:var(--danger)"><i class="bi bi-exclamation-circle"></i> ' + I18N.errorLoadData + '</td></tr>';
   } finally {
     loading.style.display = 'none';
@@ -724,6 +727,10 @@ async function loadDevices() {
 function renderOfflineList(offlineDevices) {
   const el = document.getElementById('offline-list');
   if (!el) return;
+  if (!devicesData.length) {
+    el.textContent = I18N.noDevicesFound;
+    return;
+  }
   if (offlineDevices.length === 0) {
     el.innerHTML = '<div class="text-center" style="padding:24px;font-size:13px;color:var(--success)"><i class="bi bi-check-circle-fill"></i> ' + I18N.allOnuOnline + '</div>';
     return;

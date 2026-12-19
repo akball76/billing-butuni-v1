@@ -1,0 +1,88 @@
+/* Shared identity for customer and field portals. */
+@media screen {
+  :root {
+    --primary:#008674;--primary-hover:#006d60;--secondary:#007673;--accent:#6fead5;
+    --accent-primary:#41d8bb;--accent-secondary:#64d9ed;--bg-dark:#081e2c;--bg:#081e2c;
+    --bg-card:#102e3d;--bg-card-hover:#16394a;--panel:#102e3d;--panel2:#0a2433;
+    --border:#2b4a59;--border-color:#2b4a59;--card-border:#2b4a59;--card-bg:#102e3d;
+    --muted:#acc6cf;--bs-primary-rgb:66,218,191;
+  }
+  body{background:radial-gradient(ellipse at top right,#104455,transparent 640px),#081e2c;min-height:100dvh}
+  body :focus-visible{outline:3px solid #24bca6;outline-offset:3px}
+  body :is(.custom-navbar,.navbar-dark,.top-nav,.topbar,.bottom-nav,.customer-bottom-nav){background:#082534f7;border-color:#244453}
+  body :is(.cardx,.glass-card,.stat-box,.content-card,.card-panel,.ticket-card){
+    background:var(--bg-card);border-color:var(--border);border-radius:18px;box-shadow:0 8px 26px #00152229
+  }
+  body :is(.hero-banner,.balance-card,.cardx>.head,.content-card+.hero-section){
+    background:linear-gradient(100deg,#073b4c 5%,#095062b0 65%,transparent),url(/img/pesisir.svg) right bottom/auto 100% no-repeat,#108f8b;
+  }
+  body .btn-primary,body .btn-login,body .btn-portal-access,body .btn-submit-login{
+    color:white;background:#007967;border-color:transparent;border-radius:11px;box-shadow:0 4px 10px #00393224;
+  }
+  body :is(.btn-primary,.btn-login,.btn-portal-access,.btn-submit-login):hover{
+    background:#006357;color:white;box-shadow:0 5px 14px #0a63542e;
+  }
+  body :is(.bottom-nav,.customer-bottom-nav) .nav-item.active{color:#68e5cd}
+  body :is(.top-nav,.bottom-nav,.login-card,.cardx) .text-secondary{color:#b9cdd6!important}
+  body:has(>.login-card),body:has(form[action="/collector/login"]){
+    height:auto;min-height:100dvh;background:url(/img/pesisir.svg) right bottom/min(1150px,100%) auto no-repeat,
+       linear-gradient(140deg,#061e31,#085362 75%,#098980)
+  }
+  body>.login-card,body:has(form[action="/collector/login"]) .card{
+    color:white;background:#102d3c;border:1px solid #7ed6d43d;box-shadow:0 18px 70px #02192655;border-radius:22px
+  }
+  body>.login-card .brand-icon{background:#145551;color:#78ebd7}
+  .login-card .form-control,.cardx .form-control{color-scheme:dark}
+  body .hero-section{background:linear-gradient(112deg,#062435,#076064)}
+  #hero{
+    background:url(/img/pesisir.svg) right bottom/min(780px,70%) auto no-repeat,
+      linear-gradient(108deg,#062334 6%,#074352 57%,#0e8985);
+    padding-block:clamp(38px,7vh,84px) clamp(86px,9vw,146px)
+  }
+  .hero-copy .hero-title{letter-spacing:-.045em;line-height:1.09}
+  .hero-copy .hero-title span{color:#78efd3}
+  .hero-copy .hero-subtitle,.hero-copy .stat-label{color:#cee3e9}
+  .hero-copy .btn-primary,.custom-navbar .btn-portal-access{background:#74ebd1;color:#062e3b;box-shadow:none}
+  .hero-copy .btn-primary:hover,.custom-navbar .btn-portal-access:hover{background:#a3fae8;color:#063a41}
+  #login-section .glass-card{background:#fff;color:#122f40;box-shadow:0 20px 52px #001b283d;border:0;border-radius:24px}
+  #login-section .login-card-header>i{background:#d5f7ef;color:#006f63}
+  #login-section :is(.login-card-header p,.portal-register){color:#516b79;border-color:#deeaed}
+  #login-section .login-card-body a{color:#007162!important}
+  #login-section .form-control{background:#f5f9fb;color:#0b2635;border:1px solid #c4d5dc;color-scheme:light}
+  #login-section .form-control::placeholder{color:#587380}
+  #login-section .form-control:focus{border-color:#008474;box-shadow:0 0 0 4px #12ab991c}
+  #login-section .btn-quick-tool{background:white;border-color:#d3e1e6;color:#143948!important}
+  #login-section .btn-quick-tool:hover{background:#effaf7}
+  #login-section .btn-quick-tool i{color:#007666!important}
+  #login-section .btn-quick-tool .bi-ticket-perforated{color:#b66009!important}
+  @media(max-width:991px){
+    #hero{padding:32px 0 clamp(110px,25vw,210px);background-size:min(100%,740px) auto,cover}
+    #login-section{scroll-margin-top:12px}
+    .hero-copy .hero-title{font-size:clamp(30px,7vw,44px)}
+  }
+  @media(prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto!important}
+    .glass-card,.login-card,.btn{transition:none!important;animation:none!important}
+  }
+}
+@media screen {
+  body>.login-card .brand-icon{width:60px;height:60px;border-radius:18px;margin:0 auto 16px;display:grid;place-items:center;font-size:28px}
+  body :is(.login-card,.cardx) .form-control::placeholder{color:#aabec8;opacity:1}
+  body .login-card .form-control:focus{box-shadow:0 0 0 3px #4ddac533;border-color:#5edcca}
+}
+@media screen and (min-width:992px) {
+  #hero{padding-bottom:clamp(132px,13vw,184px);background-size:min(755px,64%) auto,cover}
+}
+@media screen {
+  body:has(#home-section) .navbar{background:#082534f7!important}
+  #home-section{overflow-wrap:anywhere}
+  #home-section p,.navbar .container>.d-flex{flex-wrap:wrap}
+  #home-section .text-muted{color:#e1f6fa!important}
+  #home-section.hero-banner::before{display:none}
+  body .bill-hero-card{border-radius:18px}
+}
+@media screen and (max-width:767px) {
+  body:has(#home-section) .navbar .container{gap:8px}
+  body:has(#home-section) .navbar .container>.d-flex{width:100%;justify-content:space-between}
+  body:has(#home-section) .navbar{position:relative}
+}
