@@ -195,125 +195,59 @@
       z-index: 1020;
     }
 
-    /* Mobile Quick Actions Bar */
-    .mobile-action-bar {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin-bottom: 24px;
-    }
-
-    .mobile-action-item {
-      background: rgba(30, 41, 59, 0.85);
-      border: 1px solid var(--border-color);
-      border-radius: 14px;
-      padding: 12px 6px;
-      text-align: center;
-      text-decoration: none;
-      color: #ffffff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.2s ease;
-    }
-
-    .mobile-action-item:hover, .mobile-action-item:active {
-      background: rgba(99, 102, 241, 0.3);
-      border-color: rgba(99, 102, 241, 0.6);
-      color: #ffffff;
-      transform: translateY(-2px);
-    }
-
-    .mobile-action-item i {
-      font-size: 1.35rem;
-    }
-
-    .mobile-action-item span {
-      font-size: 0.72rem;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
-    /* Hero Section */
+    /* Customer access */
+    html { scroll-padding-top: 86px; }
+    .navbar-brand { max-width: 65%; min-width: 0; }
+    .navbar-brand span { overflow: hidden; text-overflow: ellipsis; }
+    .navbar-brand img { width: 38px; height: 38px; padding: 0; background: none; border-radius: 0; box-shadow: none; }
+    .custom-navbar .nav-link { font-size: .9rem; padding: 9px 11px !important; white-space: nowrap; }
+    .custom-navbar .btn { white-space: nowrap; border-radius: 10px; font-size: .9rem; }
+    .custom-navbar .navbar-collapse { max-height: calc(100dvh - 76px); overflow-y: auto; }
     .hero-section {
-      padding: 50px 0 80px;
-    }
-
-    .hero-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(99, 102, 241, 0.2);
-      border: 1px solid rgba(99, 102, 241, 0.4);
-      color: #c7d2fe;
-      padding: 6px 16px;
-      border-radius: 30px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      margin-bottom: 20px;
-    }
-
-    .hero-title {
-      font-size: 2.8rem;
-      font-weight: 800;
-      line-height: 1.2;
-      margin-bottom: 20px;
-      color: #ffffff;
-    }
-
-    .hero-subtitle {
-      font-size: 1.1rem;
-      color: #cbd5e1 !important;
-      line-height: 1.7;
-      margin-bottom: 30px;
-    }
-
-    /* Stats / Highlights */
-    .hero-stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-      gap: 15px;
-      margin-top: 30px;
-    }
-
-    .stat-item {
-      background: rgba(30, 41, 59, 0.65);
-      border: 1px solid var(--border-color);
-      padding: 12px 16px;
-      border-radius: 12px;
-      text-align: center;
-    }
-
-    .stat-number {
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: #c7d2fe;
-    }
-
-    .stat-label {
-      font-size: 0.8rem;
-      color: #e2e8f0;
-      font-weight: 500;
-      margin-top: 2px;
-    }
-
-    /* Login Box Container */
-    .login-card-header {
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.3) 0%, rgba(59, 130, 246, 0.2) 100%);
-      padding: 24px;
+      position: relative;
+      isolation: isolate;
+      background: radial-gradient(ellipse at 10% 65%, #1c3061 0, transparent 55%),
+                  radial-gradient(ellipse at 85% 85%, #172654, transparent 54%), #0b1328;
       border-bottom: 1px solid var(--border-color);
-      text-align: center;
-      border-top-left-radius: 20px;
-      border-top-right-radius: 20px;
+      padding: clamp(44px, 8vh, 88px) 0;
     }
-
-    .login-card-body {
-      padding: 28px 24px;
+    .fiber-lines { position: absolute; inset: auto 0 0; width: 100%; height: 38%; pointer-events: none; z-index: -1; }
+    .portal-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(395px, 1fr); gap: clamp(32px, 6vw, 100px); align-items: center; }
+    .portal-grid > * { min-width: 0; overflow-wrap: anywhere; }
+    .net-badge-base { font-size: .79rem; max-width: 100%; padding: 6px 12px; }
+    .hero-title { font-size: clamp(2.35rem, 4.1vw, 3.8rem); font-weight: 800; letter-spacing: -.042em; line-height: 1.12; text-wrap: balance; margin: 21px 0 16px; }
+    .hero-title span { color: #8fbaff; }
+    .hero-subtitle { font-size: 1.04rem; line-height: 1.65; color: #c5d2e7; text-wrap: pretty; max-width: 54ch; margin-bottom: 24px; }
+    @media (display-mode: standalone) { #btn-install-pwa-hero { display: none; } }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .hero-actions .btn { font-weight: 600; font-size: .94rem; padding: 12px 18px; border-radius: 11px; }
+    .hero-actions .btn-outline-light { border-color: #8293b6; }
+    .hero-stats { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; margin-top: 36px; }
+    .stat-number { font-size: 1.1rem; font-weight: 700; }
+    .stat-label { font-size: .82rem; color: #cbd5e1; margin-top: 4px; }
+    .login-card-container { width: 100%; max-width: 484px; justify-self: center; }
+    .login-card-container .glass-card { background: #16213a; box-shadow: 0 18px 54px #050b1c66; }
+    .login-card-header { display: flex; gap: 14px; align-items: center; padding: 26px 28px 0; }
+    .login-card-header > i { display: grid; place-items: center; background: #273962; border-radius: 14px; width: 50px; height: 50px; font-size: 1.55rem; color: #a9caff; flex-shrink: 0; }
+    .login-card-header h2 { font-size: 1.38rem; font-weight: 700; letter-spacing: -.025em; margin: 0 0 3px; }
+    .login-card-header p { font-size: .9rem; color: #c3cfe4; margin: 0; }
+    .login-card-body { padding: 24px 28px; }
+    .login-card-body label { font-size: .9rem; font-weight: 600; }
+    .login-card-body .form-control::placeholder { color: #9eafca; opacity: 1; }
+    .login-card-body .form-control { color-scheme: dark; margin-bottom: 16px; }
+    .portal-register { margin: 21px 0 0; padding-top: 18px; border-top: 1px solid var(--border-color); text-align: center; color: #cbd5e1; font-size: .875rem; }
+    .portal-register a { color: #b5caff; font-weight: 600; }
+    @media (min-width: 1200px) {
+      .custom-navbar .navbar-brand { max-width: 23%; }
+      .custom-navbar .navbar-collapse { overflow: visible; }
     }
-
-    .form-floating {
-      margin-bottom: 18px;
+    @media (max-width: 991.98px) {
+      .portal-grid { grid-template-columns: minmax(0,1fr); gap: 36px; }
+      .login-card-container { order: -1; }
+      .hero-copy { text-align: center; }
+      .hero-subtitle { margin-inline: auto; }
+      .hero-actions { justify-content: center; }
+      .fiber-lines { height: 18%; }
     }
 
     .form-control {
@@ -331,15 +265,6 @@
       border-color: var(--primary);
       box-shadow: 0 0 0 0.25rem rgba(99, 102, 241, 0.3);
       color: #ffffff;
-    }
-
-    .form-floating > label {
-      color: #cbd5e1;
-    }
-
-    .form-floating > .form-control:focus ~ label,
-    .form-floating > .form-control:not(:placeholder-shown) ~ label {
-      color: #c7d2fe;
     }
 
     .btn-submit-login {
@@ -729,9 +654,7 @@
       .hero-section {
         padding: 25px 0 50px;
       }
-      .login-card-container {
-        margin-top: 35px;
-      }
+
       .section-title {
         font-size: 1.8rem;
       }
@@ -744,9 +667,12 @@
       .login-card-body {
         padding: 20px 16px;
       }
-      .quick-tools-grid {
-        grid-template-columns: 1fr;
-      }
+      .login-card-header { padding: 20px 16px 0; gap: 10px; }
+      .login-card-header h2 { font-size: 1.18rem; }
+      .login-card-header p { font-size: .8rem; }
+      .btn-quick-tool { font-size: .8rem; padding: 10px 4px; gap: 5px; }
+      .hero-actions .btn { width: 100%; }
+      .hero-stats { row-gap: 20px; }
       .hero-stats {
         grid-template-columns: 1fr 1fr;
       }
@@ -779,52 +705,43 @@
   %>
 
   <!-- Header / Navbar Section -->
-  <nav class="navbar navbar-expand-lg sticky-top custom-navbar">
+  <nav class="navbar navbar-expand-xl sticky-top custom-navbar" aria-label="Navigasi utama">
     <div class="container">
       <a class="navbar-brand d-flex align-items-center gap-2" href="#">
         <img src="/img/logo.png" alt="Logo" onerror="this.style.display='none'">
         <span class="fw-bold fs-5 text-white"><%= settings.company_header || 'Portal ISP' %></span>
       </a>
 
-      <!-- Network Status Badge in Navbar (Desktop) -->
-      <div class="d-none d-lg-inline-flex align-items-center gap-2 rounded-pill net-badge-base ms-2 <%= netBadgeClass %>">
-        <span class="pulse-dot"></span>
-        <span class="net-label"><%= netText %></span>
-      </div>
-
       <button class="navbar-toggler border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent"
-        aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+        aria-controls="navbarContent" aria-expanded="false" aria-label="Buka atau tutup menu">
         <i class="bi bi-list fs-2"></i>
       </button>
 
       <div class="collapse navbar-collapse" id="navbarContent">
-        <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-1">
+        <ul class="navbar-nav mx-auto mb-2 mb-xl-0 gap-1">
           <li class="nav-item">
-            <a class="nav-link active" href="#hero"><i class="bi bi-house-door me-1"></i> Beranda</a>
+            <a class="nav-link active" href="#hero">Beranda</a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" href="#packages"><i class="bi bi-wifi me-1"></i> Paket & Tarif</a>
+            <a class="nav-link" href="#packages">Paket & Tarif</a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" href="#features"><i class="bi bi-shield-check me-1"></i> Keunggulan</a>
+            <a class="nav-link" href="#features">Keunggulan</a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" href="#services"><i class="bi bi-grid me-1"></i> Layanan Cepat</a>
+            <a class="nav-link" href="#services">Layanan Cepat</a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" href="#contact-info"><i class="bi bi-headset me-1"></i> Informasi</a>
+            <a class="nav-link" href="#contact-info">Informasi</a>
           </li>
         </ul>
 
-        <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
-          <button type="button" id="btn-install-pwa-nav" class="btn btn-warning btn-sm rounded-3 px-3 py-2 fw-bold d-inline-flex align-items-center shadow-sm" onclick="triggerPwaInstall()">
-            <i class="bi bi-download me-1"></i> Install Aplikasi
-          </button>
+        <div class="d-flex align-items-center gap-2 mt-3 mt-xl-0">
           <a href="/customer/check-billing" class="btn btn-outline-light btn-sm rounded-3 px-3 py-2">
             <i class="bi bi-receipt me-1"></i> Cek Tagihan
           </a>
           <a href="#login-section" class="btn btn-portal-access btn-sm">
-            <i class="bi bi-box-arrow-in-right me-1"></i> Masuk Portal
+            <i class="bi bi-box-arrow-in-right me-1"></i> Masuk
           </a>
         </div>
       </div>
@@ -860,67 +777,34 @@
 
   <!-- Hero & Login Section -->
   <section class="hero-section" id="hero">
-    <div class="container">
-
-      <!-- Mobile Quick Actions & Status (Visible only on mobile/tablet) -->
-      <div class="d-block d-lg-none mb-4">
-        <!-- Mobile Network Status Badge -->
-        <div class="d-inline-flex align-items-center gap-2 rounded-pill net-badge-base mb-3 <%= netBadgeClass %>">
-          <span class="pulse-dot"></span>
-          <span class="net-label"><%= netText %></span>
-        </div>
-
-        <div class="mobile-action-bar">
-          <a href="#login-section" class="mobile-action-item">
-            <i class="bi bi-box-arrow-in-right text-primary"></i>
-            <span>Masuk</span>
-          </a>
-          <a href="/customer/check-billing" class="mobile-action-item">
-            <i class="bi bi-receipt text-info"></i>
-            <span>Cek Tagihan</span>
-          </a>
-          <a href="/customer/voucher" class="mobile-action-item">
-            <i class="bi bi-ticket-perforated text-warning"></i>
-            <span>Beli Voucher</span>
-          </a>
-          <a href="#packages" class="mobile-action-item">
-            <i class="bi bi-wifi text-success"></i>
-            <span>Paket</span>
-          </a>
-        </div>
-      </div>
-
-      <div class="row align-items-center">
-
-        <!-- Left Column: Company Value Proposition (Editable) -->
-        <div class="col-lg-7 mb-5 mb-lg-0">
-          <div class="hero-badge">
-            <i class="bi bi-lightning-charge-fill text-warning"></i>
-            <span><%= settings.portal_hero_badge || 'Internet Fiber Optic Super Cepat & Unlimited' %></span>
+    <svg class="fiber-lines" aria-hidden="true" viewBox="0 0 1440 210" preserveAspectRatio="none" fill="none">
+      <defs><linearGradient id="fiber"><stop stop-color="#2eaaff"/><stop offset=".55" stop-color="#818cf8"/><stop offset="1" stop-color="#4778ff"/></linearGradient></defs>
+      <g stroke="url(#fiber)" opacity=".25">
+        <% for (let n=0; n<23; n++) { %>
+          <path d="M0 <%= 110+n*5 %> C390 <%= 365-n*5 %> 660 <%= 20+n*9 %> 990 155 S1310 <%= 100+n*6 %> 1440 <%= 15+n*5 %>"/>
+        <% } %>
+      </g>
+    </svg>
+    <div class="container portal-grid">
+        <div class="hero-copy">
+          <div class="d-inline-flex align-items-center gap-2 rounded-pill net-badge-base <%= netBadgeClass %>">
+            <span class="pulse-dot"></span>
+            <span class="net-label"><%= netText %></span>
           </div>
-
+          <% if (settings.portal_hero_badge) { %>
+            <div class="small mt-3 text-info"><%= settings.portal_hero_badge %></div>
+          <% } %>
           <h1 class="hero-title">
-            <%= settings.portal_hero_title || 'Nikmati Koneksi Internet Terbaik Tanpa Batas Kuota' %>
-          </h1>
-
-          <p class="hero-subtitle">
-            <% if (settings.portal_hero_subtitle) { %>
-              <%= settings.portal_hero_subtitle %>
-            <% } else { %>
-              Selamat datang di portal resmi <strong><%= settings.company_header || 'Portal ISP' %></strong>. Kami menyediakan jaringan internet ultra cepat, stabil, dan terjangkau untuk kebutuhan rumah tangga, bisnis, gaming, hingga hiburan keluarga Anda.
+            <% if (settings.portal_hero_title) { %><%= settings.portal_hero_title %><% } else { %>
+              Internet cepat,<br><span>tanpa batas kuota.</span>
             <% } %>
-          </p>
-
-          <div class="d-flex flex-wrap gap-3 mb-4" style="max-width: 620px;">
-            <a href="/customer/register" class="btn btn-primary btn-lg rounded-3 fw-bold px-4 py-3 shadow-lg flex-fill d-inline-flex align-items-center justify-content-center" style="background: linear-gradient(135deg, #6366f1 0%, #3b82f6 100%); border: none; min-width: 240px;">
-              <i class="bi bi-person-plus-fill me-2 fs-5"></i> Daftar Pasang Baru
-            </a>
-            <button type="button" id="btn-install-pwa-hero" class="btn btn-warning btn-lg rounded-3 fw-bold px-4 py-3 shadow-lg text-dark flex-fill d-inline-flex align-items-center justify-content-center" style="min-width: 240px;" onclick="triggerPwaInstall()">
-              <i class="bi bi-download me-2 fs-5"></i> Install Aplikasi Pelanggan
+          </h1>
+          <p class="hero-subtitle"><%= settings.portal_hero_subtitle || 'Pilih paket internet fiber optik untuk rumah atau usaha Anda. Pantau tagihan dan kelola layanan di satu tempat.' %></p>
+          <div class="hero-actions">
+            <a href="#packages" class="btn btn-primary">Lihat paket internet <i class="bi bi-arrow-down ms-2"></i></a>
+            <button type="button" id="btn-install-pwa-hero" class="btn btn-outline-light" onclick="triggerPwaInstall()">
+              <i class="bi bi-download me-2"></i>Instal aplikasi
             </button>
-            <a href="/customer/check-billing" class="btn btn-outline-light btn-lg rounded-3 fw-bold px-4 py-3 w-100 d-inline-flex align-items-center justify-content-center mt-1" style="border-color: rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.05);">
-              <i class="bi bi-receipt me-2 fs-5"></i> Cek Tagihan Saya
-            </a>
           </div>
 
           <!-- Highlight Badges (Editable) -->
@@ -945,33 +829,24 @@
         </div>
 
         <!-- Right Column: Portal Pelanggan Login Box -->
-        <div class="col-lg-5 login-card-container" id="login-section">
-          <div class="glass-card shadow-2xl">
+        <div class="login-card-container" id="login-section">
+          <div class="glass-card">
             <div class="login-card-header">
-              <div class="d-inline-flex align-items-center justify-content-center bg-dark bg-opacity-50 border border-secondary border-opacity-25 rounded-circle p-3 mb-2" style="width:70px; height:70px;">
-                <img src="/img/logo.png" alt="Logo" style="width:40px; height:40px; object-fit:contain;" onerror="this.src='/favicon.ico'; this.onerror=null;">
+              <i class="bi bi-person-circle" aria-hidden="true"></i>
+              <div>
+                <h2><%= t('customer.portal_title', 'Portal Pelanggan') %></h2>
+                <p>Masuk untuk mengelola layanan Anda.</p>
               </div>
-              <h4 class="fw-bold mb-1 text-white"><%= t('customer.portal_title', 'Portal Pelanggan') %></h4>
-              <p class="small text-white opacity-75 mb-0"><%= settings.company_header || 'Portal Pelanggan' %></p>
             </div>
-
             <div class="login-card-body">
               <form method="POST" action="/customer/login">
-                <div class="form-floating">
-                  <input type="text" class="form-control" id="phone" name="phone" placeholder="<%= t('customer.id_tag_placeholder', 'Masukkan ID/Tag Pelanggan') %>" required autofocus>
-                  <label for="phone">
-                    <i class="bi bi-person-badge me-2"></i><%= t('customer.id_tag', 'ID/Tag Pelanggan / No. HP') %>
-                  </label>
-                </div>
-
-                <div class="d-flex justify-content-between align-items-center mb-3 small" style="color: #cbd5e1;">
-                  <span><i class="bi bi-info-circle me-1"></i> Masukkan ID pelanggan / HP</span>
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                  <label for="phone">ID pelanggan atau nomor HP</label>
                   <% if (settings.company_phone) { %>
-                    <a href="https://wa.me/<%= String(settings.company_phone).replace(/D/g,'') %>?text=<%= encodeURIComponent('Halo CS ' + (settings.company_header || 'BILLING BUTUNI') + ', saya lupa ID/Tag Pelanggan saya. Mohon bantuannya.') %>" target="_blank" rel="noopener" class="text-decoration-none fw-semibold" style="color:#a5b4fc">
-                      Lupa ID?
-                    </a>
+                    <a class="small" style="color:#b5caff" href="https://wa.me/<%= String(settings.company_phone).replace(/\D/g,'') %>?text=<%= encodeURIComponent('Halo CS ' + (settings.company_header || 'BILLING BUTUNI') + ', saya lupa ID pelanggan saya. Mohon bantuannya.') %>" target="_blank" rel="noopener">Lupa ID?</a>
                   <% } %>
                 </div>
+                <input type="text" class="form-control" id="phone" name="phone" placeholder="Masukkan ID atau nomor HP" autocomplete="username" required>
 
                 <% if (settings.login_otp_enabled) { %>
                   <div class="alert alert-info py-2 px-3 mb-3 small border-0 bg-info bg-opacity-15 text-info rounded-3 text-center fw-semibold">
@@ -985,7 +860,7 @@
               </form>
 
               <% if (error) { %>
-                <div class="alert alert-danger mt-3 py-2 px-3 text-center small rounded-3 border-danger border-opacity-25 fw-semibold">
+                <div role="alert" class="alert alert-danger mt-3 py-2 px-3 text-center small rounded-3 border-danger border-opacity-25 fw-semibold">
                   <i class="bi bi-exclamation-triangle me-2"></i>
                   <%= error === 'Nomor HP tidak valid atau belum terdaftar.' ? 'ID/Tag tidak valid atau belum terdaftar.' : error %>
                 </div>
@@ -1001,20 +876,13 @@
                 </a>
               </div>
 
-              <div class="text-center mt-4 pt-2 border-top border-secondary border-opacity-20">
-                <p class="mb-0 small" style="color: #cbd5e1;">
-                  <%= t('customer.not_subscribed', 'Belum berlangganan?') %>
-                  <a href="/customer/register" class="fw-bold text-decoration-none ms-1" style="color: #a5b4fc;">
-                    <%= t('customer.register_new', 'Daftar Pemasangan Baru') %> <i class="bi bi-arrow-right"></i>
-                  </a>
-                </p>
-              </div>
-
+              <p class="portal-register">
+                <%= t('customer.not_subscribed', 'Belum berlangganan?') %>
+                <a href="/customer/register">Daftar pasang baru</a>
+              </p>
             </div>
           </div>
         </div>
-
-      </div>
     </div>
   </section>
 
@@ -1387,27 +1255,6 @@
     </div>
   </footer>
 
-  <!-- Floating PWA Install Banner -->
-  <div id="pwa-install-banner" class="position-fixed bottom-0 start-50 translate-middle-x p-3 mb-3" style="z-index: 9999; max-width: 92%; width: 440px; display: none;">
-    <div class="glass-card p-3 shadow-2xl border border-warning border-opacity-50 rounded-4 d-flex align-items-center justify-content-between gap-3 text-white" style="background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(16px);">
-      <div class="d-flex align-items-center gap-3">
-        <div class="bg-warning bg-opacity-20 p-2 rounded-3 text-warning border border-warning border-opacity-25 d-flex align-items-center justify-content-center" style="width: 46px; height: 46px; flex-shrink: 0;">
-          <i class="bi bi-phone-vibrate fs-3"></i>
-        </div>
-        <div>
-          <h6 class="fw-bold mb-0 text-warning">Install Aplikasi Pelanggan</h6>
-          <small class="text-slate-300" style="font-size:12px">Akses cepat & praktis tanpa perlu buka browser!</small>
-        </div>
-      </div>
-      <div class="d-flex align-items-center gap-2">
-        <button class="btn btn-warning btn-sm fw-bold px-3 py-2 rounded-3 shadow" onclick="triggerPwaInstall()">
-          <i class="bi bi-download me-1"></i> Install
-        </button>
-        <button type="button" class="btn-close btn-close-white ms-1" onclick="dismissPwaBanner()"></button>
-      </div>
-    </div>
-  </div>
-
   <!-- PWA Install Modal -->
   <div class="modal fade" id="pwaInstallModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -1462,18 +1309,6 @@
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPwaPrompt = e;
-
-      // Show floating banner if not dismissed before
-      if (!localStorage.getItem('pwa_banner_dismissed')) {
-        const banner = document.getElementById('pwa-install-banner');
-        if (banner) banner.style.display = 'block';
-      }
-
-      // Highlight install buttons
-      const navBtn = document.getElementById('btn-install-pwa-nav');
-      const heroBtn = document.getElementById('btn-install-pwa-hero');
-      if (navBtn) navBtn.classList.add('shadow-lg');
-      if (heroBtn) heroBtn.classList.add('shadow-lg');
     });
 
     function triggerPwaInstall() {
@@ -1481,7 +1316,7 @@
         deferredPwaPrompt.prompt();
         deferredPwaPrompt.userChoice.then((choiceResult) => {
           if (choiceResult.outcome === 'accepted') {
-            dismissPwaBanner();
+            document.getElementById("btn-install-pwa-hero").hidden = true;
           }
           deferredPwaPrompt = null;
         });
@@ -1499,7 +1334,7 @@
         deferredPwaPrompt.prompt();
         deferredPwaPrompt.userChoice.then((choiceResult) => {
           if (choiceResult.outcome === 'accepted') {
-            dismissPwaBanner();
+            document.getElementById("btn-install-pwa-hero").hidden = true;
             const modalEl = document.getElementById('pwaInstallModal');
             if (modalEl) {
               const instance = bootstrap.Modal.getInstance(modalEl);
@@ -1511,14 +1346,8 @@
       }
     }
 
-    function dismissPwaBanner() {
-      const banner = document.getElementById('pwa-install-banner');
-      if (banner) banner.style.display = 'none';
-      localStorage.setItem('pwa_banner_dismissed', 'true');
-    }
-
     window.addEventListener('appinstalled', () => {
-      dismissPwaBanner();
+      document.getElementById('btn-install-pwa-hero').hidden = true;
       deferredPwaPrompt = null;
     });
 
@@ -1529,13 +1358,20 @@
       }, 1500);
     }
 
-    // Auto-focus input on page load if user is near top
-    window.addEventListener('load', () => {
-      if (window.scrollY < 400) {
-        const phoneInput = document.getElementById('phone');
-        if (phoneInput && !('ontouchstart' in window)) {
-          phoneInput.focus();
-        }
+    const menu = document.getElementById('navbarContent');
+    menu.addEventListener('click', (event) => {
+      const link = event.target.closest('a[href^="#"]');
+      if (!link) return;
+      const jump = () => {
+        document.querySelector(link.hash)?.scrollIntoView();
+        if (link.hash === '#login-section') document.getElementById('phone').focus({ preventScroll: true });
+      };
+      if (menu.classList.contains('show')) {
+        event.preventDefault();
+        menu.addEventListener('hidden.bs.collapse', jump, { once: true });
+        bootstrap.Collapse.getOrCreateInstance(menu, { toggle: false }).hide();
+      } else if (link.hash === '#login-section') {
+        document.getElementById('phone').focus({ preventScroll: true });
       }
     });
 
