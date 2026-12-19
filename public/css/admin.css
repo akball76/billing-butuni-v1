@@ -697,7 +697,7 @@ html[data-theme="light"] code {
   .mw .tab-btn.active{color:var(--primary);background:none;box-shadow:none;border-bottom-color:currentColor}
   .overview{overflow:hidden;margin-bottom:22px;background:var(--bg2)}
   .revenue{display:flex;align-items:flex-start;flex-direction:column;gap:8px;text-decoration:none;
-    background:url(/img/pesisir.svg) right bottom / auto 100% no-repeat,linear-gradient(115deg,#063549,#08626b 56%,#10aaa4);
+    background:#032923;
     color:#dcfffa;padding:23px 27px;font-size:14px;font-weight:500}
   .revenue>span:first-child i{margin-right:6px}
   html[data-theme] .mw .revenue b{color:white!important;letter-spacing:-.045em;font-size:clamp(26px,2.7vw,40px);overflow-wrap:anywhere;max-width:100%}
@@ -723,8 +723,8 @@ html[data-theme="light"] code {
   #offline-list{color:var(--muted);font-size:13px}
   #offline-list:not(:has(*)){padding:22px;text-align:center}
   .empty-ring::before{content:"";position:absolute;inset:0;border:16px solid var(--bg3);border-radius:50%}
-  body:has(.login-box){background:url(/img/pesisir.svg) right bottom / min(1150px,100%) auto no-repeat,
-    linear-gradient(140deg,#061e31,#085362 75%,#098980);height:100dvh;overflow:auto}
+  body:has(.login-box){background:radial-gradient(ellipse at 80% 5%,#176156,transparent 60%),#031916;
+    height:100dvh;overflow:auto}
   .login-box{margin-block:auto}
   .login-box .login-card{background:#102d3c;border:1px solid #7ed6d43d;box-shadow:0 18px 70px #02192655}
   .login-box .login-card .login-title{color:white;background:none;-webkit-text-fill-color:currentColor}
@@ -737,7 +737,6 @@ html[data-theme="light"] code {
 @media screen and (max-width:1150px){
   .mw .ledger .sc{padding:0 14px}
   .mw .ledger .sc-icon{display:none}
-  .revenue{background-size:62% auto,cover}
 }
 @media screen and (max-width:992px){
   #sidebar{width:min(315px,92vw);max-height:100dvh}
@@ -753,7 +752,7 @@ html[data-theme="light"] code {
   .mw .tb-title{font-size:15px}
   .mw .tab-bar{margin-bottom:14px;gap:16px}
   .mw .tab-btn{font-size:12px;padding-block:6px 10px}
-  .revenue{padding:18px;background-size:76% auto,cover}
+  .revenue{padding:18px}
   .revenue>span:first-child{font-size:12px}
   .ledger{grid-template-columns:repeat(2,minmax(0,1fr));padding:14px 0;row-gap:14px}
   .mw .ledger .sc:last-child{grid-column:1/-1;border-left:none!important;border-top:1px solid var(--border)!important;padding-top:12px}
@@ -810,4 +809,96 @@ html[data-theme="light"] code {
   html[data-theme=dark] :is(.btn-s,.btn-d,.btn-w){color:#071f2a}
   html[data-theme=dark] :is(.mtab,.tab).active{background:#007769;color:white}
   .mw .sc-label{line-height:1.4}
+}
+
+/* Keraton Buton. Keep art and billing text in separate regions. */
+@media screen {
+  .buton-dashboard {
+    --glass:rgba(12,39,46,.56);--rim:#c4fbff30;--shine:#cffaff13;--chip:#d0fff509;
+    --glass-text:#ecfaf8;--subtle:#c0d6dc;--glass-accent:#f8d898;
+    --pane-shadow:inset 0 1px 1px var(--shine),0 10px 28px #00151e15,0 2px 5px #00151e08;
+    --wallpaper:radial-gradient(ellipse 55% 100% at 97% 22%,#176d67,transparent 79%),
+      radial-gradient(ellipse 41% 66% at 39% 92%,#16515c,transparent 80%),
+      radial-gradient(ellipse 42% 68% at 74% 110%,#5e4932,transparent 80%),#03151e;
+  }
+  html[data-theme=light] body.buton-dashboard {
+    --glass:rgba(255,255,255,.55);--rim:#ffffffbf;--shine:#ffffffe0;--chip:#ffffff54;
+    --glass-text:#102d35;--subtle:#3c5962;--glass-accent:#00695e;
+    --wallpaper:radial-gradient(ellipse 65% 92% at 100% 10%,#8ed7cc,transparent 74%),
+      radial-gradient(ellipse 56% 74% at 34% 112%,#8dcbd1,transparent 82%),
+      radial-gradient(ellipse 52% 55% at 87% 92%,#f8ddb0,transparent 82%),#e2edf2;
+  }
+  html[data-theme] body.buton-dashboard{background:var(--wallpaper)!important}
+  html[data-theme] .buton-dashboard :is(.mw,.page){background:transparent!important}
+  .buton-dashboard::before {
+    content:"";position:fixed;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse 96% 68% at 98% 119%,transparent 95%,#d1fff51f 99.6%,#fff5 100%,transparent 100.3%),
+      radial-gradient(ellipse 82% 83% at 108% 112%,#f9dda81c 85%,#fff3 99.7%,transparent 100.1%),
+      radial-gradient(ellipse 62% 90% at 14% 96%,#65fada24 24%,transparent 90%);
+  }
+  .buton-dashboard .mw{--text:var(--glass-text);--muted:var(--subtle)}
+  html[data-theme] .buton-dashboard .mw :is(.topbar,.overview,.stat-grid>.sc,.card),
+  html[data-theme] .buton-dashboard .bottom-nav,.buton-dashboard .mw .tab-bar{
+    background:var(--glass)!important;border:1px solid var(--rim)!important;
+    box-shadow:var(--pane-shadow);color:var(--glass-text)!important;
+    -webkit-backdrop-filter:blur(22px) saturate(135%);backdrop-filter:blur(22px) saturate(135%);
+  }
+  html[data-theme] .buton-dashboard .mw>.topbar{border-width:0 0 1px!important;box-shadow:0 1px 12px #00242806}
+  html[data-theme] .buton-dashboard .mw .topbar .btn-g,
+  html[data-theme] .buton-dashboard .mw .quick-actions-grid .btn-g{
+    background:var(--chip)!important;color:var(--glass-text)!important;border:1px solid var(--rim)!important;
+    box-shadow:inset 0 1px var(--shine),0 2px 6px #00232c08
+  }
+  html[data-theme] .buton-dashboard .mw .quick-actions-grid .btn-g:hover{background:var(--pdim)!important}
+  html[data-theme] .buton-dashboard .mw .topbar .btn-g:hover{border-color:var(--primary)!important}
+  .buton-dashboard .mw .overview-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .buton-dashboard .mw .tab-bar{padding:4px;width:fit-content;gap:3px;border-radius:30px;margin:0}
+  .buton-dashboard .mw .tab-btn{padding:9px 17px;border:0;border-radius:24px;white-space:nowrap}
+  .buton-dashboard .mw .tab-btn.active{background:#093e3b;color:#fff3d8;box-shadow:inset 0 1px #ffffff38,0 2px 5px #021b2533}
+  html[data-theme=dark] .buton-dashboard .mw .tab-btn.active{background:#f6dda9;color:#13312e}
+  #dashboard-date{display:flex;align-items:center;gap:8px;color:var(--subtle);font-weight:550;font-size:13px}
+  .buton-dashboard .overview{border-radius:23px;container-type:inline-size}
+  .overview .revenue{isolation:isolate;position:relative;overflow:hidden;padding:26px 30px;justify-content:center;
+    background:radial-gradient(ellipse 48% 160% at 0 0,#13534c,transparent),#021d1b;
+    min-height:clamp(185px,19cqw,265px);color:#f9e5be}
+  .overview .revenue::before{
+    content:"";position:absolute;inset:0 0 0 auto;width:60%;z-index:-1;
+    background:url(/img/keraton-buton.webp) center / contain no-repeat;mix-blend-mode:lighten;
+    mask-image:linear-gradient(90deg,transparent,#000 6%,#000 97%,transparent)
+  }
+  .overview .revenue b{font-size:clamp(23px,3.45cqw,42px)!important;max-width:42%!important;font-variant-numeric:tabular-nums}
+  .overview .rev-link{color:#142f30;background:linear-gradient(115deg,#ffefc9,#efc77f);
+    border:1px solid #fff5db99;border-radius:40px;box-shadow:0 2px 10px #00191144;padding:9px 15px}
+  .overview .revenue:hover .rev-link{background:#fff0cf}
+  html[data-theme] .buton-dashboard .ledger .sc{background:transparent!important;transition:background .18s,transform .18s}
+  html[data-theme] .buton-dashboard .ledger .sc:hover{background:var(--chip)!important}
+  .buton-dashboard .network-title{font-size:15px;font-weight:700;letter-spacing:-.02em;margin-bottom:12px;display:flex;gap:8px;align-items:center}
+  .network-title i{color:var(--glass-accent);font-size:17px}
+  .buton-dashboard .mw .sc-icon{box-shadow:inset 0 1px var(--shine),0 3px 10px #0427360a}
+  .buton-dashboard .mw .sc-val{font-weight:700}
+  .buton-dashboard .mw .card,.buton-dashboard .mw .stat-grid .sc{border-radius:19px}
+  .buton-dashboard .empty-ring::before{border-color:var(--border)}
+  html #sidebar .sb-item.active{background:linear-gradient(115deg,#fae8bd,#eec780)!important;color:#10342e!important;box-shadow:inset 0 1px #ffffffcc,0 2px 10px #0002}
+  html #sidebar{background:linear-gradient(165deg,#072f31f5,#081925f7)!important;
+    -webkit-backdrop-filter:blur(28px);backdrop-filter:blur(28px);border-right:1px solid #ffffff24}
+  .login-box .login-card{background:#0d302fba;backdrop-filter:blur(24px);border:1px solid #ffecbd44}
+  .login-box .login-head::before{content:"";display:block;aspect-ratio:3;
+    background:url(/img/keraton-buton.webp) center/contain no-repeat;margin:-12px -14px 20px;border-radius:14px}
+  .login-box .login-head .login-icon{display:none}
+}
+@media screen and (max-width:768px){
+  .buton-dashboard .mw .overview-nav{justify-content:center;margin-bottom:14px}
+  .buton-dashboard .mw .tab-bar{width:100%}
+  .buton-dashboard .mw .tab-btn{flex:1;font-size:12px;padding:10px 4px}
+  #dashboard-date{display:none}
+  .overview .revenue{padding:17px 16px calc(33cqw + 14px);gap:4px;min-height:unset}
+  .overview .revenue::before{inset:auto 0 0;width:100%;height:33cqw;mask-image:linear-gradient(transparent,#000 7%)}
+  .overview .revenue b{max-width:100%!important;font-size:clamp(21px,6.7cqw,30px)!important}
+  .overview .rev-link{position:absolute;right:14px;top:16px;font-size:11px;margin:0;padding:7px 10px}
+  .overview .revenue>span:first-child{max-width:calc(100% - 118px);min-height:31px;display:flex;align-items:center}
+}
+@media screen and (prefers-reduced-transparency:reduce) {
+  html[data-theme] body.buton-dashboard{--glass:var(--bg2);--wallpaper:var(--bg)}
+  .buton-dashboard::before{display:none}
+  .login-box .login-card{background:#0d302f}
 }

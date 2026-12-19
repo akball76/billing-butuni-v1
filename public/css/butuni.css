@@ -14,7 +14,7 @@
     background:var(--bg-card);border-color:var(--border);border-radius:18px;box-shadow:0 8px 26px #00152229
   }
   body :is(.hero-banner,.balance-card,.cardx>.head,.content-card+.hero-section){
-    background:linear-gradient(100deg,#073b4c 5%,#095062b0 65%,transparent),url(/img/pesisir.svg) right bottom/auto 100% no-repeat,#108f8b;
+    background:linear-gradient(112deg,#074740,#092928);
   }
   body .btn-primary,body .btn-login,body .btn-portal-access,body .btn-submit-login{
     color:white;background:#007967;border-color:transparent;border-radius:11px;box-shadow:0 4px 10px #00393224;
@@ -25,8 +25,7 @@
   body :is(.bottom-nav,.customer-bottom-nav) .nav-item.active{color:#68e5cd}
   body :is(.top-nav,.bottom-nav,.login-card,.cardx) .text-secondary{color:#b9cdd6!important}
   body:has(>.login-card),body:has(form[action="/collector/login"]){
-    height:auto;min-height:100dvh;background:url(/img/pesisir.svg) right bottom/min(1150px,100%) auto no-repeat,
-       linear-gradient(140deg,#061e31,#085362 75%,#098980)
+    height:auto;min-height:100dvh;background:radial-gradient(ellipse at 80% 5%,#176156,transparent 60%),#031916
   }
   body>.login-card,body:has(form[action="/collector/login"]) .card{
     color:white;background:#102d3c;border:1px solid #7ed6d43d;box-shadow:0 18px 70px #02192655;border-radius:22px
@@ -35,9 +34,9 @@
   .login-card .form-control,.cardx .form-control{color-scheme:dark}
   body .hero-section{background:linear-gradient(112deg,#062435,#076064)}
   #hero{
-    background:url(/img/pesisir.svg) right bottom/min(780px,70%) auto no-repeat,
-      linear-gradient(108deg,#062334 6%,#074352 57%,#0e8985);
-    padding-block:clamp(38px,7vh,84px) clamp(86px,9vw,146px)
+    background:radial-gradient(ellipse at 95% 20%,#13665e,transparent 58%),
+      radial-gradient(ellipse at 0 100%,#103735,transparent 52%),#031e1d;
+    padding-block:clamp(30px,5vh,68px)
   }
   .hero-copy .hero-title{letter-spacing:-.045em;line-height:1.09}
   .hero-copy .hero-title span{color:#78efd3}
@@ -56,7 +55,7 @@
   #login-section .btn-quick-tool i{color:#007666!important}
   #login-section .btn-quick-tool .bi-ticket-perforated{color:#b66009!important}
   @media(max-width:991px){
-    #hero{padding:32px 0 clamp(110px,25vw,210px);background-size:min(100%,740px) auto,cover}
+    #hero{padding:32px 0}
     #login-section{scroll-margin-top:12px}
     .hero-copy .hero-title{font-size:clamp(30px,7vw,44px)}
   }
@@ -70,9 +69,6 @@
   body :is(.login-card,.cardx) .form-control::placeholder{color:#aabec8;opacity:1}
   body .login-card .form-control:focus{box-shadow:0 0 0 3px #4ddac533;border-color:#5edcca}
 }
-@media screen and (min-width:992px) {
-  #hero{padding-bottom:clamp(132px,13vw,184px);background-size:min(755px,64%) auto,cover}
-}
 @media screen {
   body:has(#home-section) .navbar{background:#082534f7!important}
   #home-section{overflow-wrap:anywhere}
@@ -85,4 +81,37 @@
   body:has(#home-section) .navbar .container{gap:8px}
   body:has(#home-section) .navbar .container>.d-flex{width:100%;justify-content:space-between}
   body:has(#home-section) .navbar{position:relative}
+}
+
+/* The ornaments occupy their own space, including on narrow screens. */
+@media screen {
+  #hero .hero-copy::after,body>.login-card::before,body:has(form[action="/collector/login"]) .card::before{
+    content:"";display:block;aspect-ratio:3;background:url(/img/keraton-buton.webp) center/contain no-repeat;
+    border-radius:16px;margin-bottom:20px
+  }
+  #hero .hero-copy::after{margin:24px auto 0;max-width:680px;mask-image:linear-gradient(90deg,transparent,black 6%,black 95%,transparent)}
+  #hero .hero-title span{color:#ffdf9e}
+  #hero .hero-copy .btn-primary,.custom-navbar .btn-portal-access{background:linear-gradient(115deg,#ffefc9,#efc77f);color:#123832}
+  #hero .hero-copy .btn-primary:hover,.custom-navbar .btn-portal-access:hover{background:#fff1cd}
+  #login-section .glass-card{background:#f4fffbeb;border:1px solid #fff9;backdrop-filter:blur(24px) saturate(140%);box-shadow:0 20px 60px #00181356,inset 0 2px 1px #fff9}
+  body:has(#home-section){background:radial-gradient(ellipse at 85% 22%,#155750,transparent 60%),radial-gradient(ellipse at 5% 70%,#184457,transparent 60%),#031920;background-attachment:fixed}
+  #home-section{background:linear-gradient(103deg,#06362f,#021d1b 56%,#082d28);isolation:isolate;border:1px solid #f8d89858}
+  #home-section::after{content:"";position:absolute;inset:0 20% 0 auto;width:40%;z-index:-1;mix-blend-mode:lighten;
+    background:url(/img/keraton-buton.webp) center/contain no-repeat;mask-image:linear-gradient(90deg,transparent,#000 7%,#000 95%,transparent)}
+  #home-section>div>div:first-child{max-width:40%}
+  body:has(#home-section) :is(.glass-card,.action-item,.bill-hero-card){
+    background-color:#0e293ac2;backdrop-filter:blur(18px) saturate(140%);border-color:#e6fffa2b;
+    box-shadow:inset 0 1px 1px #fff1,0 10px 32px #00192033
+  }
+  body:has(#home-section) .action-item:hover{background-color:#1a534e}
+  body:has(#home-section) .action-icon{background:#ffffff0e;color:#ffe1a4;border:1px solid #ffedc533;box-shadow:inset 0 1px #ffffff1a}
+}
+@media screen and (max-width:991px){
+  #home-section{padding-bottom:calc(28vw + 22px)}
+  #home-section::after{inset:auto 0 0;width:100%;height:28vw;mask-image:linear-gradient(transparent,#000 7%)}
+  #home-section>div>div:first-child{max-width:100%}
+}
+@media screen and (prefers-reduced-transparency:reduce){
+  #login-section .glass-card{background:#fff}
+  body:has(#home-section) :is(.glass-card,.action-item,.bill-hero-card){background-color:#102e3d}
 }

@@ -1,8 +1,8 @@
-const CACHE_NAME = 'butuni-pwa-v3';
+const CACHE_NAME = 'butuni-pwa-v4';
 const PUBLIC_PAGES = ['/customer/login', '/customer/register', '/customer/tos',
   '/customer/privacy', '/customer/about', '/customer/contact'];
 const ASSETS = ['/css/style.css', '/css/butuni.css', '/img/logo.png',
-  '/img/pwa-icon.svg', '/img/pesisir.svg', '/manifest.webmanifest'];
+  '/img/pwa-icon.svg', '/img/keraton-buton.webp', '/manifest.webmanifest'];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
