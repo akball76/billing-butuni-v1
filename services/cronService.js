@@ -443,6 +443,7 @@ function startCronJobs() {
            FROM customers c
            JOIN packages p ON c.package_id = p.id
            WHERE c.pppoe_username IS NOT NULL AND c.pppoe_username != ''
+             AND c.status='active' AND NOT EXISTS (SELECT 1 FROM fup_usage f WHERE f.customer_id=c.id AND f.applied IS NOT NULL)
              AND p.use_night_speed = 1 AND p.night_profile_name IS NOT NULL AND p.night_profile_name != ''
            LIMIT ? OFFSET ?`
         ).all(BATCH_SIZE, offset);
@@ -483,6 +484,7 @@ function startCronJobs() {
            FROM customers c
            JOIN packages p ON c.package_id = p.id
            WHERE c.pppoe_username IS NOT NULL AND c.pppoe_username != ''
+             AND c.status='active' AND NOT EXISTS (SELECT 1 FROM fup_usage f WHERE f.customer_id=c.id AND f.applied IS NOT NULL)
              AND p.use_night_speed = 1
            LIMIT ? OFFSET ?`
         ).all(BATCH_SIZE, offset);
@@ -566,56 +568,10 @@ function startCronJobs() {
     }
   });
 
-  // 7. FUP (Fair Usage Policy) Check - Setiap Jam
-  scheduleJob('0 * * * *', async () => {
-    logger.info('[CRON] Mengecek FUP Pelanggan...');
-    try {
-      const now = new Date();
-      const month = now.getMonth() + 1;
-      const year = now.getFullYear();
-      const BATCH_SIZE = 100;
-      let offset = 0;
-      let fupCount = 0;
-
-      while (true) {
-        // Hanya ambil pelanggan yang paketnya punya FUP aktif
-        const batch = db.prepare(
-          `SELECT c.id, c.name, c.pppoe_username, c.router_id,
-                  p.fup_limit_gb, p.fup_profile_name
-           FROM customers c
-           JOIN packages p ON c.package_id = p.id
-           WHERE c.pppoe_username IS NOT NULL AND c.pppoe_username != ''
-             AND p.use_fup = 1 AND p.fup_limit_gb > 0
-             AND p.fup_profile_name IS NOT NULL AND p.fup_profile_name != ''
-           LIMIT ? OFFSET ?`
-        ).all(BATCH_SIZE, offset);
-
-        if (batch.length === 0) break;
-
-        for (const c of batch) {
-          const usage = usageSvc.getUsage(c.id, month, year);
-          if (!usage) continue;
-
-          const totalGB = (usage.bytes_in + usage.bytes_out) / (1024 * 1024 * 1024);
-          if (totalGB >= c.fup_limit_gb) {
-            logger.warn(`[CRON] FUP: ${c.name} (${totalGB.toFixed(2)} GB / ${c.fup_limit_gb} GB). Turunkan kecepatan...`);
-            try {
-              await mikrotikService.setPppoeProfile(c.pppoe_username, c.fup_profile_name, c.router_id);
-              fupCount++;
-            } catch (err) {
-              logger.error(`[CRON] Gagal apply FUP untuk ${c.name}: ${err.message}`);
-            }
-          }
-        }
-
-        offset += BATCH_SIZE;
-        if (batch.length === BATCH_SIZE) await new Promise(r => setTimeout(r, 200));
-      }
-      logger.info(`[CRON] FUP check selesai. ${fupCount} pelanggan di-throttle.`);
-    } catch (e) {
-      logger.error(`[CRON] Error FUP Check: ${e.message}`);
-    }
-  });
+  // FUP uses its own accounting period, independent of monthly reporting.
+  const runFup = () => require('./fup').tick().catch(e => logger.error('[FUP] ' + e.message));
+  scheduleJob('* * * * *', runFup);
+  setTimeout(runFup, 5000);
 
   // 8. Auto-Refresh ACS Devices & Sync IPs - Setiap 5 Menit
   scheduleJob('*/5 * * * *', async () => {

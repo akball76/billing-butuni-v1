@@ -1360,7 +1360,7 @@ function viewCustDetail(idx) {
     
     const limitGB = c.fup_limit_gb || 0;
     const useFup = c.use_fup === 1;
-    const fupText = formatBytesVal(totalBytes) + (useFup && limitGB > 0 ? ` (Limit FUP: ${limitGB} GB)` : ' (Unlimited)');
+    const fupText = useFup && limitGB > 0 ? `${((c.fup_used || 0)/1e9).toFixed(2)} / ${limitGB} GB${c.fup_applied ? ' · Profil ' + c.fup_applied : ''}` : formatBytesVal(totalBytes) + ' (Unlimited)';
     if (document.getElementById('v_total_fup')) document.getElementById('v_total_fup').textContent = fupText;
 
     if (document.getElementById('v_nik')) document.getElementById('v_nik').textContent = c.nik || '-';
@@ -1455,7 +1455,7 @@ function updateDetailModalLive(idx) {
 
     const limitGB = c.fup_limit_gb || 0;
     const useFup = c.use_fup === 1;
-    const fupText = formatBytesVal(totalBytes) + (useFup && limitGB > 0 ? ` (Limit FUP: ${limitGB} GB)` : ' (Unlimited)');
+    const fupText = useFup && limitGB > 0 ? `${((c.fup_used || 0)/1e9).toFixed(2)} / ${limitGB} GB${c.fup_applied ? ' · Profil ' + c.fup_applied : ''}` : formatBytesVal(totalBytes) + ' (Unlimited)';
     if (document.getElementById('v_total_fup')) document.getElementById('v_total_fup').textContent = fupText;
   }
 }

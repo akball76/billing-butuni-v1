@@ -1,0 +1,14 @@
+<div class="fg">
+  <label class="fl" for="<%= prefix %>_fup_reset_day">Reset kuota dan pulihkan kecepatan</label>
+  <select class="fs" name="fup_reset_day" id="<%= prefix %>_fup_reset_day">
+    <% for(let day=1;day<=31;day++){ %>
+      <option value="<%= day %>">Setiap tanggal <%= day %><%= day===1?' (awal bulan)':'' %></option>
+    <% } %>
+    <option value="0">Setiap tagihan berubah menjadi lunas</option>
+  </select>
+  <p style="color:var(--muted);font-size:12px;line-height:1.6;margin:8px 0">
+    PPPoE lokal · Unduh + unggah. Untuk 2,5 TB masukkan 2500 GB.
+    Atur batas kecepatan di profil PPP MikroTik. Kolom Mbps hanya untuk keterangan.
+    Jika tanggal tidak tersedia, reset pada hari terakhir bulan itu.
+  </p>
+</div>

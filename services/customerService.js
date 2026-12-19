@@ -77,7 +77,7 @@ function getAllCustomers(search = '', routerId = null, filterStatus = '', filter
            p.billing_type as package_billing_type, p.duration_days as package_duration_days,
            p.promo_cycles as package_promo_cycles,
            p.prorate_first_invoice as package_prorate_first_invoice,
-           p.speed_down, p.speed_up, p.fup_limit_gb, p.use_fup,
+           p.speed_down, p.speed_up, p.fup_limit_gb, p.use_fup, p.fup_speed_down, f.used AS fup_used, f.applied AS fup_applied,
            r.name as router_name,
            o.name as olt_name,
            odp.name as odp_name,
@@ -88,6 +88,7 @@ function getAllCustomers(search = '', routerId = null, filterStatus = '', filter
     LEFT JOIN routers r ON c.router_id = r.id
     LEFT JOIN olts o ON c.olt_id = o.id
     LEFT JOIN odps odp ON c.odp_id = odp.id
+    LEFT JOIN fup_usage f ON f.customer_id=c.id
     LEFT JOIN customer_usage u ON u.customer_id = c.id AND u.period_month = ${month} AND u.period_year = ${year}
   `;
 
@@ -385,6 +386,7 @@ function getPackageById(id) {
 }
 
 function createPackage(data) {
+  require('./fupService').validatePackage(data);
   const down = Math.round(parseFloat(data.speed_down || 0) * 1000);
   const up = Math.round(parseFloat(data.speed_up || 0) * 1000);
   const down_upto = Math.round(parseFloat(data.speed_down_upto || 0) * 1000);
@@ -410,17 +412,17 @@ function createPackage(data) {
       name, price, promo_price, promo_cycles, prorate_first_invoice,
       speed_down, speed_up, speed_down_upto, speed_up_upto,
       use_night_speed, night_profile_name, night_speed_down, night_speed_up, 
-      use_fup, fup_profile_name, fup_limit_gb, fup_speed_down, 
+      use_fup, fup_profile_name, fup_limit_gb, fup_speed_down, fup_reset_day,
       description,
       billing_type, duration_days,
       use_ppn, ppn_percentage, use_uso, uso_percentage, router_id
     )
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     data.name, parseInt(data.price) || 0, promoPrice, promoCycles, prorateFirst,
     down, up, down_upto, up_upto,
     data.use_night_speed ? 1 : 0, data.night_profile_name || null, n_down, n_up,
-    data.use_fup ? 1 : 0, data.fup_profile_name || null, f_limit, f_down,
+    data.use_fup ? 1 : 0, data.fup_profile_name || null, f_limit, f_down, Number(data.fup_reset_day ?? 1),
     data.description || '',
     billingType, durationDays,
     usePpn, ppnPercentage, useUso, usoPercentage, routerId
@@ -434,6 +436,7 @@ function parsePromoPrice(raw) {
 }
 
 function updatePackage(id, data) {
+  require('./fupService').validatePackage(data);
   const down = Math.round(parseFloat(data.speed_down || 0) * 1000);
   const up = Math.round(parseFloat(data.speed_up || 0) * 1000);
   const down_upto = Math.round(parseFloat(data.speed_down_upto || 0) * 1000);
@@ -458,7 +461,7 @@ function updatePackage(id, data) {
     SET name=?, price=?, promo_price=?, promo_cycles=?, prorate_first_invoice=?,
         speed_down=?, speed_up=?, speed_down_upto=?, speed_up_upto=?,
         use_night_speed=?, night_profile_name=?, night_speed_down=?, night_speed_up=?, 
-        use_fup=?, fup_profile_name=?, fup_limit_gb=?, fup_speed_down=?, 
+        use_fup=?, fup_profile_name=?, fup_limit_gb=?, fup_speed_down=?, fup_reset_day=?,
         description=?, is_active=?,
         billing_type=?, duration_days=?,
         use_ppn=?, ppn_percentage=?, use_uso=?, uso_percentage=?, router_id=?
@@ -467,7 +470,7 @@ function updatePackage(id, data) {
     data.name, parseInt(data.price) || 0, promoPrice, promoCycles, prorateFirst,
     down, up, down_upto, up_upto,
     data.use_night_speed ? 1 : 0, data.night_profile_name || null, n_down, n_up,
-    data.use_fup ? 1 : 0, data.fup_profile_name || null, f_limit, f_down,
+    data.use_fup ? 1 : 0, data.fup_profile_name || null, f_limit, f_down, Number(data.fup_reset_day ?? 1),
     data.description || '', data.is_active == '1' ? 1 : 0,
     billingType, durationDays,
     usePpn, ppnPercentage, useUso, usoPercentage, routerId,

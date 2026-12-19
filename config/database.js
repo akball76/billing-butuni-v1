@@ -1159,6 +1159,7 @@ try {
   console.error('Failed to migrate inventory columns:', e);
 }
 
+require('../services/fupSchema')(db);
 module.exports = db;
 module.exports.getAppSetting = getAppSetting;
 module.exports.saveAppSetting = saveAppSetting;

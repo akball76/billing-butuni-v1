@@ -2629,6 +2629,30 @@ router.post('/customers/:id/billing/pay', requireAdminSession, express.urlencode
 });
 
 // ─── PACKAGES ──────────────────────────────────────────────────────────────
+const fupAuth = [requireAdminSession, restrictToAdmin, requireSidebarMenuAccess('fup')];
+router.get('/fup', ...fupAuth, (req,res) => {
+  req.session.fupToken ||= crypto.randomBytes(32).toString('hex');
+  res.render('admin/fup', {
+    company: company(), msg: flashMsg(req), token: req.session.fupToken,
+    rows: require('../services/fup').list(), timezone: getSetting('timezone','Asia/Jakarta'),
+    radiusEnabled: getSetting('radius_enabled','0') === '1'
+  });
+});
+router.post('/fup/:id/reset', ...fupAuth, express.urlencoded({extended:false}), (req,res) => {
+  if (!req.session.fupToken || req.body?.token !== req.session.fupToken) return res.sendStatus(403);
+  const result = require('../services/fup').reset(req.params.id);
+  req.session._msg = result.changes
+    ? {type:'success', text:'Kuota direset. Profil diperiksa pada siklus berikutnya.'}
+    : {type:'error', text:'Data pemakaian belum tersedia.'};
+  res.redirect('/admin/fup');
+});
+
+function checkFupAdmin(req) {
+  if (!req.session.isAdmin && (req.body?.use_fup || (req.params.id && customerSvc.getPackageById(req.params.id)?.use_fup))) {
+    throw Error('Hanya admin yang dapat mengubah paket FUP.');
+  }
+}
+
 router.get('/packages', requireAdminSession, requireSidebarMenuAccess('packages'), (req, res) => {
   const selectedRouterId = req.selectedRouterId || (req.query.router_id ? Number(req.query.router_id) : null);
   const routers = mikrotikService.getAllRouters();
@@ -2641,6 +2665,7 @@ router.get('/packages', requireAdminSession, requireSidebarMenuAccess('packages'
 
 router.post('/packages', requireAdminSession, express.urlencoded({ extended: true }), (req, res) => {
   try {
+    checkFupAdmin(req);
     customerSvc.createPackage(req.body);
     req.session._msg = { type: 'success', text: `Paket "${req.body.name}" berhasil ditambahkan.` };
   } catch (e) {
@@ -2651,6 +2676,7 @@ router.post('/packages', requireAdminSession, express.urlencoded({ extended: tru
 
 router.post('/packages/:id/update', requireAdminSession, express.urlencoded({ extended: true }), (req, res) => {
   try {
+    checkFupAdmin(req);
     customerSvc.updatePackage(req.params.id, req.body);
     req.session._msg = { type: 'success', text: 'Paket berhasil diperbarui.' };
   } catch (e) {
@@ -2661,6 +2687,10 @@ router.post('/packages/:id/update', requireAdminSession, express.urlencoded({ ex
 
 router.post('/packages/:id/delete', requireAdminSession, (req, res) => {
   try {
+    checkFupAdmin(req);
+    if (db.prepare('SELECT 1 FROM customers c JOIN fup_usage f ON f.customer_id=c.id WHERE c.package_id=? AND f.applied IS NOT NULL').get(req.params.id)) {
+      throw Error('Nonaktifkan FUP dan tunggu pemulihan profil sebelum menghapus paket.');
+    }
     customerSvc.deletePackage(req.params.id);
     req.session._msg = { type: 'success', text: 'Paket berhasil dihapus.' };
   } catch (e) {

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Monitor FUP | <%= company %></title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/css/admin.css">
+  <style>
+    .fup small,.fup p{display:block;color:var(--muted);line-height:1.6}
+    .fup progress{display:block;width:100%;height:8px;accent-color:#38bdf8;margin:5px 0}
+    .fup tr.limited progress{accent-color:#f59e0b}
+    .fup .card-hd{flex-wrap:wrap;gap:12px}
+    .fup td{white-space:nowrap}
+    .fup .tbl-wrap{overflow:auto}
+  </style>
+</head>
+<body>
+<%- include('partials/sidebar',{activePage:'fup', company}) %>
+<div class="mw">
+  <div class="topbar">
+    <div class="tb-title"><button class="hb-menu" onclick="toggleSidebar()" aria-label="Menu"><i class="bi bi-list"></i></button>Monitor FUP</div>
+    <a class="btn btn-p btn-sm" href="/admin/packages">Atur paket</a>
+  </div>
+  <main class="page fup">
+    <% if(msg){ %><p role="status"><%= msg.text %></p><% } %>
+    <section class="card">
+      <div class="card-hd">
+        <strong><%= rows.length %> pelanggan PPPoE</strong>
+        <input class="fc" type="search" style="max-width:290px" placeholder="Cari pelanggan atau paket" aria-label="Cari pelanggan atau paket"
+          oninput="for(const row of document.querySelectorAll('tr[data-search]')) row.hidden=!row.dataset.search.includes(this.value.trim().toLowerCase())">
+      </div>
+      <div class="card-bd">
+        <p>Total unduh dan unggah sejak pencatatan atau reset terakhir. Pemeriksaan tiap menit mengikuti waktu <%= timezone %>. Muat ulang untuk melihat perubahan.</p>
+        <% if(!rows.length){ %><p>Aktifkan FUP pada paket pelanggan PPPoE lokal di menu Paket Internet.</p><% } else { %>
+        <div class="tbl-wrap"><table class="dtbl">
+          <thead><tr><th>Pelanggan</th><th>Paket</th><th>Pemakaian / batas</th><th>Status profil</th><th>Reset</th><th>Tindakan</th></tr></thead>
+          <tbody>
+          <% for (const c of rows) {
+            const used=(c.used||0)/1e9, radius=radiusEnabled && c.is_radius;
+            const status=radius?'RADIUS tidak didukung':c.status!=='active'?c.status:c.note || (c.applied?'FUP · '+c.applied:!c.measured?'Belum terukur':used>=c.fup_limit_gb?'Menunggu FUP':'Normal');
+          %>
+            <tr data-search="<%= [c.name,c.username,c.normal].join(' ').toLowerCase() %>" class="<%= c.applied?'limited':'' %>">
+              <td><strong><%= c.name %></strong><small><%= c.username %> · Router <%= c.router_id || 'default' %></small></td>
+              <td><%= c.normal %><small><%= c.speed_down/1000 %> → <%= c.fup_speed_down/1000 %> Mbps</small></td>
+              <td><%= used.toLocaleString('id-ID',{maximumFractionDigits:3}) %> / <%= c.fup_limit_gb %> GB
+                <progress max="<%= c.fup_limit_gb %>" value="<%= Math.min(used,c.fup_limit_gb) %>"></progress>
+                <small><%= c.measured?new Date(c.measured).toLocaleString('id-ID',{timeZone:timezone}):'Belum ada sampel' %></small>
+              </td>
+              <td><%= status %></td><td><%= c.fup_reset_day?'Tanggal '+c.fup_reset_day:'Saat lunas' %></td>
+              <td><form method="post" action="/admin/fup/<%= c.id %>/reset" onsubmit="return confirm('Reset pemakaian pelanggan ini ke nol? Perubahan profil dapat memutus sesi PPPoE sesaat.')">
+                <input type="hidden" name="token" value="<%= token %>">
+                <button class="btn btn-g btn-sm" <%= radius || c.used==null?'disabled':'' %>>Reset kuota</button>
+              </form></td>
+            </tr>
+          <% } %>
+          </tbody>
+        </table></div>
+        <% } %>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

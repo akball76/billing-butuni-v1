@@ -1,0 +1,12 @@
+# Pengaturan FUP BILLING BUTUNI
+
+Aturan berlaku per paket. Setiap pelanggan PPPoE lokal mempunyai penghitung terpisah. FUP tidak menambah biaya. Hotspot, IP statis dan akun RADIUS tidak dicakup.
+
+1. Di MikroTik siapkan profil normal dan profil FUP pada setiap router yang melayani paket tersebut. Salin konfigurasi profil normal agar pool IP dan pengaturan jaringan tetap sama. Sesuaikan **Rate Limit** pada salinannya, misalnya `10M/10M` untuk 10 Mbps simetris. Pastikan akun API billing bisa membaca statistik, mengubah PPP Secret dan memutus sesi PPPoE.
+2. Di **Paket Internet**, pilih paket dengan nama yang sama persis dengan profil normal, misalnya `Normal50`. Isi download normal 50 Mbps. Centang **Aktifkan FUP**, pilih profil salinan, misalnya `FUP10`, masukkan kuota `2500` GB dan kecepatan `10` Mbps. Angka Mbps di aplikasi untuk keterangan. Router menerapkan kecepatan dari profil yang dipilih.
+3. Pilih tanggal 1–31 untuk reset pada awal hari sesuai zona waktu aplikasi. Tanggal yang tidak tersedia mengikuti hari terakhir bulan itu. Alternatifnya pilih reset saat lunas. Setiap tagihan pelanggan yang baru lunas, termasuk tunggakan, mereset kuota. Jatuh tempo saja tidak meresetnya.
+4. Di **Monitor FUP** periksa waktu sampel, pemakaian dan status profil. Gunakan **Reset kuota** untuk mengembalikan kuota pelanggan secara manual. Saat pemulihan, profil malam berlaku jika fitur tersebut aktif pada pukul 00.00–05.59.
+
+Penghitungan baru mulai dari sampel pertama sesudah aktivasi, pembaruan dari versi lama atau reset. Pemakaian lama tidak diimpor. Mengganti paket, akun, router atau aturan tanggal reset memulai periode baru. Angka memakai GB desimal dan menjumlahkan unduh serta unggah. Pemeriksaan berjalan setiap menit selama billing aktif. Trafik di antara sampel ketika sesi terputus dapat terlewat. Gunakan satu sesi per akun dan nama antarmuka standar MikroTik seperti `<pppoe-namaakun>`.
+
+Uji dahulu dengan paket dan satu akun khusus, misalnya batas 0,1 GB. Pastikan waktu sampel bergerak. Unduh lebih dari 100 MB setelah sampel pertama, lalu periksa profil di PPP Secret dan kecepatan aktual. Tekan reset, tunggu pemeriksaan berikutnya, lalu pastikan profil normal kembali. Perubahan profil memutus sesi sejenak agar pelanggan tersambung ulang. Jika data tidak diperbarui, cek koneksi API, pemetaan router, nama antarmuka dan log PM2. Jangan hapus profil di MikroTik sebelum semua akun kembali normal.

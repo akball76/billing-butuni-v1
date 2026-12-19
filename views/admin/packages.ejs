@@ -112,6 +112,9 @@
                     <% } %>
                   </div>
                 <% } else { %><span class="text-muted">-</span><% } %>
+              <% if (p.use_fup) { %>
+                  <small>FUP <%= p.fup_limit_gb %> GB → <%= p.fup_speed_down/1000 %> Mbps · <%= p.fup_reset_day ? 'Tgl. '+p.fup_reset_day : 'Saat lunas' %></small>
+                <% } %>
               </td>
               <td style="color:var(--muted);font-size:12px"><%= p.description||'-' %></td>
               <td class="text-center"><span class="badge bm"><%= p.customer_count %> <%= t('admin.packages.customers_suffix', 'pelanggan') %></span></td>
@@ -292,6 +295,7 @@
               <div class="fg"><label class="fl">Batas Kuota (GB)</label><input class="fc" name="fup_limit_gb" type="number" step="any" min="0" placeholder="300"></div>
               <div class="fg"><label class="fl">Speed Setelah FUP (Mbps)</label><input class="fc" name="fup_speed_down" type="number" step="any" min="0" placeholder="2"></div>
             </div>
+            <%- include('partials/fup-reset', {prefix:'add'}) %>
           </div>
         </div>
       </div>
@@ -457,6 +461,7 @@
               <div class="fg"><label class="fl">Batas Kuota (GB)</label><input class="fc" name="fup_limit_gb" id="e_fup_limit" type="number" step="any" min="0"></div>
               <div class="fg"><label class="fl">Speed Setelah FUP (Mbps)</label><input class="fc" name="fup_speed_down" id="e_fup_speed" type="number" step="any" min="0"></div>
             </div>
+            <%- include('partials/fup-reset', {prefix:'e'}) %>
           </div>
         </div>
       </div>
@@ -497,6 +502,7 @@ function editPkg(idx) {
   document.getElementById('e_use_night').checked = !!p.use_night_speed;
   document.getElementById('e_night_fields').style.display = p.use_night_speed ? 'block' : 'none';
 
+  document.getElementById('e_fup_reset_day').value=p.fup_reset_day ?? 1;
   document.getElementById('e_fup_limit').value=p.fup_limit_gb || 0;
   document.getElementById('e_fup_speed').value=p.fup_speed_down ? (p.fup_speed_down/1000) : 0;
   document.getElementById('e_fup_profile').value=p.fup_profile_name || '';
