@@ -1612,7 +1612,7 @@ function translateOfflineReason(brand, rawValue) {
       return 'Mati Listrik / Adaptor Dicabut';
     }
     if (valStr.includes('los') || valStr.includes('wire_down') || valStr.includes('link_down')) {
-      return 'Kabel Fiber Optik Putus (LOS)';
+      return 'Sinyal optik hilang (LOS)';
     }
     if (valStr.includes('mpcp') || valStr.includes('timeout') || valStr.includes('unregister')) {
       return 'Koneksi Terputus / Redaman Drop';
@@ -1629,7 +1629,7 @@ function translateOfflineReason(brand, rawValue) {
     switch (valNum) {
       case 2:
       case 3:
-        return 'Kabel Fiber Optik Putus (LOS)';
+        return 'Sinyal optik hilang (LOS)';
       case 4:
         return 'Loss of Frame (Gangguan Sinyal)';
       case 5:
@@ -1653,7 +1653,7 @@ function translateOfflineReason(brand, rawValue) {
     switch (valNum) {
       case 1:
       case 2:
-        return 'Kabel Fiber Optik Putus (LOS)';
+        return 'Sinyal optik hilang (LOS)';
       case 3:
         return 'Loss of Frame (Gangguan Sinyal)';
       case 4:
@@ -1690,7 +1690,7 @@ function translateOfflineReason(brand, rawValue) {
       case 7:
         return 'Dimatikan dari OLT (Admin Down)';
       case 8:
-        return 'Kabel Fiber Optik Putus (Wire Down)';
+        return 'Sambungan terputus (Wire Down)';
       case 9:
         return 'Mati Listrik / Adaptor Dicabut (Power Off)';
       case 255:
@@ -1861,7 +1861,7 @@ async function getOltStatsInternal(id, full = false) {
                   name: r.name || r.mac || `ONU-${idx+1}`,
                   sn: formatSnWithColons(r.mac) || '-',
                   status: isOnlineStatus(r.status) ? 'Online' : 'Offline',
-                  offline_reason: isOnlineStatus(r.status) ? null : translateOfflineReason(brandKey, r.offlineReason || 'LOS / Power Off'),
+                  offline_reason: isOnlineStatus(r.status) ? null : translateOfflineReason(brandKey, r.offlineReason || null),
                   tx: r.txPower || r.tx || 'N/A',
                   rx: r.rxPower || r.rx || 'N/A',
                   distance: r.distance || '-',
@@ -1924,7 +1924,7 @@ async function getOltStatsInternal(id, full = false) {
                   name: r.name || r.mac || `ONU-${idx+1}`,
                   sn: formatSnWithColons(r.mac) || '-',
                   status: isOnlineStatus(r.status) ? 'Online' : 'Offline',
-                  offline_reason: isOnlineStatus(r.status) ? null : translateOfflineReason(brandKey, r.offlineReason || 'LOS / Power Off'),
+                  offline_reason: isOnlineStatus(r.status) ? null : translateOfflineReason(brandKey, r.offlineReason || null),
                   tx: r.txPower || r.tx || 'N/A',
                   rx: r.rxPower || r.rx || 'N/A',
                   distance: r.distance || '-',
@@ -2778,7 +2778,15 @@ async function configureWanViaAcs(sn, data) {
      };
    }
 
-   const results = await Promise.all(olts.map(o => getOltStats(o.id, full)));
+   const results = await Promise.all(olts.map(async o => {
+     try {
+       const data = await getOltStats(o.id, full);
+       if (data && !data.error) return data;
+       return {status:'Tidak tersedia', error:data?.error || 'OLT tidak ditemukan'};
+     } catch {
+       return {status:'Tidak tersedia', error:'Gagal membaca OLT'};
+     }
+   }));
 
    let onus_total = 0;
    let onus_online = 0;
@@ -2829,6 +2837,7 @@ async function configureWanViaAcs(sn, data) {
          uplink_rx: s.uplink_rx || 0,
          uplink_tx: s.uplink_tx || 0,
          error: s.error,
+         warnings: s.warnings || [],
          activeProfile: s.activeProfile || null,
          systemOids: s.systemOids || null,
          snmpConfig: s.snmpConfig || null

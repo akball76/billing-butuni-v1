@@ -32,7 +32,7 @@ Jika biaya instans mulai tinggi, ukur alternatif PostgreSQL dengan isolasi tenan
 
 ## Hasil pemeriksaan cabang uji
 
-- Linux x64, Node 22.16, instalasi npm ci, SQLite, 16 tes Node, login admin, halaman OLT, dashboard tanpa ACS, voucher dan cetak PDF di Chromium. Empat desain masing-masing diuji dengan 36 kredensial berbeda antara username dan password. Uji lebar 375 piksel memeriksa luapan horizontal halaman cetak. Belum diuji printer fisik, perangkat jaringan riil, Windows, macOS atau pembayaran riil.
+- Linux x64, Node 22.16, instalasi npm ci, SQLite, 20 tes Node, login admin, halaman OLT, dashboard tanpa ACS, voucher dan cetak PDF di Chromium. Simulasi SNMP tiga ONU memeriksa RX lemah, LOS dan Dying Gasp di Chromium pada lebar 1366 dan 375 piksel. Empat desain masing-masing diuji dengan 36 kredensial berbeda antara username dan password. Uji lebar 375 piksel memeriksa luapan horizontal halaman cetak. Belum diuji printer fisik, perangkat jaringan riil, Windows, macOS atau pembayaran riil.
 - Audit npm dengan opsi --omit=dev pada lockfile lama menghasilkan 47 temuan. Setelah pembaruan dalam rentang versi yang diizinkan tersisa 5, terdiri dari 1 tinggi pada xlsx serta 4 sedang di rantai Telegram dan request. Hasil dapat berubah sesuai basis data advisori. Ulangi sebelum setiap rilis.
 - Perbaikan mencakup pemilihan desain cetak, password di Minimal, perubahan status aktif OLT dari nilai formulir 0, port OLT API native, pengurangan pengiriman kredensial OLT ke browser, dan pengaturan trust_proxy false. Tidak ada jaminan bebas bug.
 

@@ -104,6 +104,28 @@ Daftar merek bawaan meliputi ZTE, Huawei, V-SOL, FiberHome, C-DATA, HIOSO, HSGQ 
 
 Gunakan EPON atau GPON. name dan serial opsional untuk kolom teks. Gunakan OID kolom tanpa indeks pelanggan. Kolom status wajib, maksimum 5.000 baris per OLT, kode online dan offline harus berbeda. Kode tak dikenal atau tabel kosong menimbulkan peringatan. Restart proses uji untuk membersihkan cache. Bandingkan nomor port, sampel ONU online dan offline dengan panel vendor. Profil ini hanya untuk memantau. Redaman, LOS, penyebab mati, otorisasi dan perubahan WAN memerlukan validasi terpisah. Hapus entri ID untuk kembali ke profil bawaan. File ini diabaikan Git dan harus ikut backup.
 
+### Memeriksa setiap sumber
+
+Buka Dashboard → Jaringan akses → Rincian per router dan OLT. Gunakan Perbarui setelah mengubah konfigurasi. Sesi dan akun dibedakan per router. Dua sesi aktif dengan nama pengguna sama pada router yang sama dihitung sebagai dua sesi dan satu akun. Jumlah ini tidak menyatakan banyaknya pelanggan offline. Bila perangkat gagal dibaca, periksa rute privat dari Ubuntu, izin API MikroTik atau akses SNMP, lalu cocokkan profil OID. Perangkat yang gagal tidak menyumbang angka pada total.
+
+### Daya optik dan penyebab offline untuk profil lokal
+
+Di menu Kelola OLT lihat ID di sebelah nama. Jika MIB vendor mencantumkan tabel RX dan penyebab terakhir, gabungkan properti berikut ke objek ID yang sama di config/olt-profiles.json. Semua angka di contoh ini khusus simulasi. Jangan memakai nilai ini di jaringan nyata tanpa memeriksa MIB untuk model dan firmware terkait.
+
+```json
+{
+  "rx": "1.3.6.1.4.1.0.4",
+  "rxScale": 0.01,
+  "rxOffset": 0,
+  "reason": "1.3.6.1.4.1.0.5",
+  "reasonCodes": {"7": "los", "8": "power", "9": "disabled"}
+}
+```
+
+Kolom opsional memakai indeks yang sama dengan tabel status. Nilai dBm dihitung dari angka mentah dikali rxScale lalu ditambah rxOffset. Contoh -2810 menjadi -28,10 dBm. Hanya RX ONU online yang dihitung. Di bawah -27 dBm ditandai lemah. Di luar -60 sampai +10 dBm ditampilkan N/A. Periksa satu ONU dengan hasil yang diketahui dari panel OLT. Jika vendor memakai nilai khusus, unit nonlinier atau indeks lain, jangan aktifkan kolom tersebut sebelum ada penyesuaian.
+
+Untuk ONU offline, gunakan los untuk kehilangan sinyal, power untuk Dying Gasp, disabled untuk penonaktifan oleh OLT, dan unknown untuk sebab yang tidak diketahui. LOS dapat terjadi karena berbagai gangguan optik. Pastikan penyebab sebelum mengirim teknisi. Bila OID opsional gagal, lihat peringatan di Manajemen OLT. Informasi yang berasal dari kode tak dikenal tidak boleh dipakai untuk diagnosis pasti.
+
 ## Cadangan, pembaruan dan pemulihan
 
 Hentikan proses sebelum menyalin data SQLite. Simpan folder database beserta WAL, data, public/uploads, settings.json, .env, profil OLT serta penyimpanan sesi integrasi yang dipakai. Enkripsi cadangan di lokasi lain dan simpan nomor commit dari git rev-parse HEAD. Uji pemulihan dalam lingkungan terisolasi tanpa akses ke jaringan pelanggan. Untuk pembaruan, uji commit baru dengan npm ci dan node --test dahulu. Bila gagal, hentikan versi baru, pulihkan kode dan cadangan yang berpasangan, periksa jumlah pelanggan, status bayar dan saldo sebelum mengaktifkan cron. Jangan menjalankan setup ulang pada instalasi lama.
