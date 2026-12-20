@@ -48,6 +48,7 @@
     <div class="mtabs">
       <a href="/admin/mikrotik" class="mtab <%= mTab==='monitoring' ? 'active' : '' %>"><i class="bi bi-router"></i> Monitoring</a>
       <a href="/admin/vouchers" class="mtab <%= mTab==='vouchers' ? 'active' : '' %>"><i class="bi bi-ticket-perforated"></i> Voucher (Batch)</a>
+      <a href="/admin/vouchers/designer" class="mtab"><i class="bi bi-palette"></i> Voucher Designer</a>
       <a href="/admin/vouchers/packages" class="mtab"><i class="bi bi-ticket-detailed"></i> Paket Voucher</a>
       <a href="/admin/vouchers/orders" class="mtab"><i class="bi bi-clock-history"></i> Transaksi Online</a>
       <a href="/admin/routers" class="mtab <%= mTab==='routers' ? 'active' : '' %>"><i class="bi bi-hdd-network"></i> Router</a>
@@ -487,6 +488,7 @@
           <td style="display:flex;gap:6px;flex-wrap:wrap">
             <button class="btn btn-g btn-sm" onclick="openDetail(${b.id})"><i class="bi bi-eye"></i> ${I18N.actionDetail}</button>
             <button class="btn btn-g btn-sm" onclick="syncBatch(${b.id})"><i class="bi bi-arrow-repeat"></i> ${I18N.actionSync}</button>
+            <a class="btn btn-p btn-sm" target="_blank" rel="noopener" href="/admin/vouchers/batches/${b.id}/print?style=studio"><i class="bi bi-palette"></i> Desain & cetak</a>
             <a class="btn btn-g btn-sm" target="_blank" href="${printHref}"><i class="bi bi-printer"></i> ${I18N.actionPrint}</a>
             <a class="btn btn-g btn-sm" href="/admin/vouchers/batches/${b.id}/export.csv"><i class="bi bi-filetype-csv"></i> ${I18N.actionCsv}</a>
             <button class="btn btn-g btn-sm" onclick="deleteBatch(${b.id}, '${status}')"><i class="bi bi-trash"></i> ${I18N.actionDelete}</button>

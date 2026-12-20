@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voucher Designer · <%= company %></title>
+<link rel="stylesheet" href="/css/voucher-studio.css">
+<style id="paper-rule"></style>
+<script defer src="/vendor/qrcode-1.5.1/build/qrcode.js"></script>
+<script defer src="/js/voucher-studio.js"></script>
+</head>
+<body>
+<header>
+  <a href="/admin/vouchers">← Voucher Hotspot</a>
+  <button id="save">Simpan desain</button>
+  <button class="primary" id="print">Cetak / PDF</button>
+</header>
+<main>
+<aside>
+  <h1>Voucher Designer</h1>
+  <p>Desain tersimpan di browser ini. Kode voucher dan alamat login tidak ikut disimpan.</p>
+  <div class="pair">
+    <label>Kertas<select id="paper"><option value="a4">A4</option><option value="58">Termal 58 mm</option><option value="80">Termal 80 mm</option></select></label>
+    <label>Kolom A4<select id="cols"><option>2</option><option>3</option><option>1</option></select></label>
+  </div>
+  <label>Nama WiFi<input id="brand" maxlength="48" value="<%= company %>"></label>
+  <div class="pair"><label>Gaya<select id="theme"><option value="fort">Keraton</option><option value="stripe">Garis</option><option value="mono">Hemat tinta</option></select></label>
+  <label>Warna utama<input id="color" type="color" value="#15447d"></label></div>
+  <label>Catatan / kontak<input id="note" maxlength="95" value="<%= contact ? 'CS ' + contact : 'Simpan kode ini selama masa aktif.' %>"></label>
+  <div class="checks">
+    <label><input type="checkbox" id="price" checked>Harga</label>
+    <label><input type="checkbox" id="duration" checked>Durasi</label>
+    <% if (batch.id) { %><label><input type="checkbox" id="unused">Belum terpakai saja</label><% } %>
+  </div>
+  <details>
+    <summary>Logo & latar belakang</summary>
+    <% for (const [key,label] of [['logo','Logo'],['back','Latar belakang']]) { %>
+    <label><%= label %> <input id="<%= key %>" type="file" accept="image/png,image/jpeg,image/webp"></label>
+    <button id="clear-<%= key %>">Hapus <%= label.toLowerCase() %></button>
+    <% } %>
+    <p>PNG, JPEG atau WebP hingga 2 MB per gambar. Mode hemat tinta dan termal menyembunyikan latar.</p>
+  </details>
+  <details>
+    <summary>Atur urutan elemen</summary>
+    <p>Seret baris atau gunakan panah untuk mengubah susunan kartu.</p>
+    <div id="blocks"></div>
+  </details>
+  <details id="qr-section">
+    <summary>QR login MikroTik</summary>
+    <label>Alamat login hotspot<input type="url" id="target" autocomplete="off" placeholder="https://wifi.example.com/login"></label>
+    <p>Gunakan alamat login HTTPS milik operator. QR memuat username dan sandi dalam URL. Riwayat browser dan log portal dapat menyimpannya. Login langsung bergantung pada konfigurasi hotspot.</p>
+    <label class="check"><input type="checkbox" id="qr">Sertakan QR berisi kredensial</label>
+  </details>
+  <button id="reset">Kembalikan desain awal</button>
+</aside>
+<section id="preview">
+  <div class="caption"><div><strong><%= batch.id ? 'Batch #' + batch.id : 'Contoh desain' %></strong>
+    <p><%= batch.router_name || (batch.id ? 'Router default' : 'Data contoh • tidak dapat dipakai untuk login') %></p></div>
+    <span id="count"></span>
+  </div>
+  <% if (vouchers.length > 120) { %>
+    <label class="chunks">Bagian cetak
+      <select id="chunk">
+        <% for (let i = 0; i < vouchers.length; i += 120) { %>
+          <option value="<%= i %>">Urutan <%= i+1 %> – <%= Math.min(i+120,vouchers.length) %> dari <%= vouchers.length %></option>
+        <% } %>
+      </select>
+      Cetak setiap bagian secara terpisah. Urutan mengikuti kode voucher.
+    </label>
+  <% } %>
+  <div id="message" role="status"></div>
+  <div id="sheet" data-mode="a4" data-theme="fort">
+    <template id="ticket-templates">
+    <% for (const v of vouchers) { %>
+    <article class="ticket" data-used="<%= v.used_at ? 1 : 0 %>">
+      <div class="line heading"><img class="logo" hidden alt=""><b class="brand"></b><strong class="price">Rp <%= Number(batch.price || 0).toLocaleString('id-ID') %></strong></div>
+      <div class="line package"><span><%= batch.profile_name %></span><span class="duration"><%= String(batch.validity || '').replace(/^(\d+)h$/i,'$1 jam').replace(/^(\d+)d$/i,'$1 hari').replace(/^(\d+)m$/,'$1 menit') %></span></div>
+      <div class="line access">
+        <div class="keys">
+          <small><%= v.password === v.code ? 'Kode akses' : 'Username' %></small>
+          <b class="user"><%= v.code %></b>
+          <% if (v.password !== v.code) { %><small>Password</small><b class="pass"><%= v.password %></b><% } %>
+        </div>
+        <canvas class="qr" hidden></canvas>
+      </div>
+      <div class="line foot"><% if (!batch.id) { %><b>CONTOH · </b><% } %><span class="note"></span></div>
+    </article>
+    <% } %>
+    </template>
+  </div>
+</section>
+</main>
+</body>
+</html>

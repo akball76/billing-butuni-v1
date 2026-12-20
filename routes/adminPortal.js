@@ -2825,6 +2825,20 @@ router.get('/api/vouchers/orders', requireAdminSession, (req, res) => {
       params.push(`%${q}%`, `%${q}%`, `%${q}%`, `%${q}%`);
     }
 
+    for (const [param, op] of [['from','>='],['to','<=']]) {
+      const value = req.query[param];
+      if (!value) continue;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(Date.parse(value))
+          || new Date(value).toISOString().slice(0,10) !== value) {
+        return res.status(400).json({ok:false,error:'Tanggal tidak valid'});
+      }
+      where.push(`substr(COALESCE(NULLIF(pvo.paid_at,''),pvo.created_at),1,10) ${op} ?`);
+      params.push(value);
+    }
+    if (req.query.from && req.query.to && req.query.from > req.query.to) {
+      return res.status(400).json({ok:false,error:'Periksa urutan tanggal'});
+    }
+
     const whereSql = where.length ? 'WHERE ' + where.join(' AND ') : '';
 
     // Summary statistics
@@ -2835,8 +2849,27 @@ router.get('/api/vouchers/orders', requireAdminSession, (req, res) => {
         SUM(CASE WHEN status = 'fulfilled' THEN 1 ELSE 0 END) as fulfilled_count,
         SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending_count,
         SUM(CASE WHEN status = 'expired' THEN 1 ELSE 0 END) as expired_count
-      FROM public_voucher_orders
-    `).get();
+      FROM public_voucher_orders pvo ${whereSql}
+    `).get(...params);
+
+    if (req.query.export === 'sales') {
+      const report = db.prepare(`
+        SELECT substr(COALESCE(NULLIF(pvo.paid_at,''),pvo.created_at),1,10) AS day,
+          r.name AS router, pvo.profile_name AS profile, COUNT(*) AS qty, SUM(pvo.price) AS amount
+        FROM public_voucher_orders pvo LEFT JOIN routers r ON r.id = pvo.router_id
+        ${whereSql || 'WHERE 1=1'} AND pvo.status IN ('paid','fulfilled')
+        GROUP BY day, pvo.router_id, pvo.profile_name ORDER BY day DESC, router, profile
+      `).all(...params);
+      const cell = value => {
+        let text = String(value ?? '').replace(/[\r\n\t]/g,' ');
+        if (/^\s*[=+@-]/.test(text)) text = "'" + text;
+        return '"' + text.replaceAll('"','""') + '"';
+      };
+      const lines = report.map(row => [row.day,row.router || 'Default',row.profile,row.qty,row.amount].map(cell).join(','));
+      res.set('Cache-Control','private, no-store');
+      return res.attachment('penjualan-voucher.csv').type('text/csv')
+        .send('\uFEFFTanggal,Router,Profil,Jumlah,Pendapatan (Rp)\r\n' + lines.join('\r\n'));
+    }
 
     // Total count for current filter
     const totalCount = db.prepare(`
@@ -5666,6 +5699,20 @@ router.post('/api/webhook/payment-notif/clear', requireAdminSession, restrictToA
   }
 });
 
+function voucherStudio(res, batch, vouchers) {
+  const settings = getSettings();
+  res.set({'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer'});
+  res.render('admin/voucher_studio', {
+    company:company(), contact:settings.company_phone || settings.whatsapp_admin_numbers?.[0] || '',
+    batch, vouchers
+  });
+}
+
+router.get('/vouchers/designer', requireAdminSession, (req,res) => {
+  voucherStudio(res, {id:null,profile_name:'Hotspot 5 Mbps',price:5000,validity:'3h'},
+    [{code:'DEMO-123',password:'DEMO-123'}, {code:'DEMO-456',password:'EXAMPLE'}]);
+});
+
 router.get('/vouchers/batches/:id/print', requireAdminSession, (req, res) => {
   const batchId = Number(req.params.id);
   const batch = db.prepare(`
@@ -5684,6 +5731,8 @@ router.get('/vouchers/batches/:id/print', requireAdminSession, (req, res) => {
   `).all(batchId);
 
   const settings = getSettings();
+  res.set('Cache-Control','private, no-store');
+  if (req.query.style === 'studio') return voucherStudio(res,batch,vouchers);
   const requestedStyle = String(req.query.style || '').trim().toLowerCase();
   const style = requestedStyle || String(settings.voucher_print_default_style || '').trim().toLowerCase() || (settings.voucher_print_use_template ? 'template' : 'cards');
 

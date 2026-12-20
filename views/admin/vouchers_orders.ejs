@@ -73,6 +73,9 @@
         <h6><i class="bi bi-list-ul"></i> Daftar Transaksi Pembelian Voucher Online</h6>
         
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <label>Dari <input type="date" class="fc" id="sales-from" onchange="loadOrders(1)"></label>
+          <label>Sampai <input type="date" class="fc" id="sales-to" onchange="loadOrders(1)"></label>
+          <button class="btn btn-p btn-sm" onclick="loadOrders(1,true)">CSV penjualan lunas</button>
           <!-- Search box -->
           <div style="position:relative;">
             <input type="text" id="filter-search" class="fc" placeholder="Cari Kode / No HP / Paket..." style="width:230px; padding-left:30px;" onkeyup="if(event.key==='Enter') loadOrders(1)">
@@ -104,6 +107,7 @@
         </div>
       </div>
 
+      <p class="hint" style="padding:0 16px 10px">Tanggal mengikuti pembayaran atau tanggal pesanan jika belum dibayar. CSV merangkum pesanan online lunas per hari, router dan profil sesuai filter. Cetak batch tidak dihitung sebagai penjualan.</p>
       <div class="tbl-wrap">
         <table class="dtbl">
           <thead>
@@ -141,10 +145,13 @@
 <script>
   let currentPage = 1;
 
-  async function loadOrders(page = 1) {
+  async function loadOrders(page = 1, download = false) {
+    const from = document.getElementById('sales-from').value;
+    const to = document.getElementById('sales-to').value;
+    if (from && to && from > to) return alert('Tanggal awal melebihi tanggal akhir.');
     currentPage = page;
     const tbody = document.getElementById('orders-list');
-    tbody.innerHTML = '<tr><td colspan="12" class="text-center text-muted" style="padding:20px;"><i class="bi bi-arrow-repeat spin"></i> Memuat data transaksi...</td></tr>';
+    if (!download) tbody.innerHTML = '<tr><td colspan="12" class="text-center text-muted" style="padding:20px;"><i class="bi bi-arrow-repeat spin"></i> Memuat data transaksi...</td></tr>';
 
     const search = document.getElementById('filter-search').value.trim();
     const status = document.getElementById('filter-status').value;
@@ -152,12 +159,17 @@
     const routerId = routerEl ? routerEl.value : '';
 
     const query = new URLSearchParams({
-      page: page,
+      from, to, page: page,
       q: search,
       status: status,
       router_id: routerId
     });
 
+    if (download) {
+      query.set('export','sales');
+      location.assign('/admin/api/vouchers/orders?' + query.toString());
+      return;
+    }
     try {
       const res = await fetch(`/admin/api/vouchers/orders?${query.toString()}`);
       const json = await res.json();
