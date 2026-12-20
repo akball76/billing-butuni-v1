@@ -68,6 +68,18 @@
     .foot { font-size: 9px; color: #475569; margin-top: 4px; line-height: 1.15; }
     .muted { color: #64748b; }
 
+    .designer { display:flex; flex-wrap:wrap; align-items:center; gap:14px; padding:14px;
+      background:#102448; color:white; border-radius:12px; font-size:13px; margin-bottom:16px }
+    .designer input,.designer select { max-width:100%; border:0; border-radius:5px; padding:6px; vertical-align:middle }
+    .designer input[type=color] {padding:1px}
+    .grid > .card { min-width:0; overflow-wrap:anywhere }
+    .right,.left { min-width:0 }
+    .pill { white-space:normal }
+    .tpl :is(.vc,.c,.card) {overflow-wrap:anywhere;min-width:0}
+    @media screen {body {max-width:980px;margin:auto;padding-bottom:94px}}
+    @media screen and (max-width:650px) {
+      body .grid,body .tpl :is(.g,.v-grid,.grid){grid-template-columns:1fr!important}
+    }
     /* Floating Controls */
     .print-controls {
       position: fixed;
@@ -123,12 +135,27 @@
       return s;
     }
   %>
+  <div class="designer no-print">
+    <label>Desain <select id="layout">
+      <% for (const [value,label] of Object.entries({cards:'Kartu Butuni',mks:'MKS',simple:'Simple',minimal:'Minimal',template:'HTML kustom'})) { %>
+        <option value="<%= value %>" <%= style === value ? 'selected' : '' %>><%= label %></option>
+      <% } %>
+    </select></label>
+    <% if (!renderedHtml) { %>
+      <label>Nama WiFi <input id="brand" maxlength="36" placeholder="Nama usaha"></label>
+      <label>Warna <input id="accent" type="color" value="#174389"></label>
+      <label>Kolom A4 <select id="columns"><option>3</option><option>2</option><option>1</option></select></label>
+      <label><input type="checkbox" id="price" checked> Harga</label>
+      <label><input type="checkbox" id="contact" checked> Kontak</label>
+      <button class="btn-action" id="save">Simpan di browser</button><span id="saved" role="status"></span>
+    <% } %>
+  </div>
   <% if (templateError) { %>
     <div class="no-print" style="padding:10px 12px;background:#fff7ed;border:1px solid #fb923c;margin:8px;border-radius:8px;font-size:12px">
       <b>Template Print:</b> <%= templateError %>
     </div>
   <% } %>
-  <% if (style === 'template' && renderedHtml) { %>
+  <% if (renderedHtml && ['template','minimal','mks','simple'].includes(style)) { %>
     <div class="tpl"><%- renderedHtml %></div>
   <% } else { %>
     <div class="grid">
@@ -174,6 +201,43 @@
   </div>
 
   <script>
+    document.getElementById('layout').onchange = e => {
+      const url = new URL(location.href);
+      url.searchParams.set('style',e.target.value);
+      url.searchParams.set('noprint','1');
+      location.assign(url);
+    };
+    if (document.getElementById('save')) {
+      const key = 'butuni.voucher.v1';
+      const grid = document.querySelector('.grid');
+      const fields = ['brand','accent','columns','price','contact'].map(id => document.getElementById(id));
+      const original = grid.querySelector('.co')?.textContent;
+      function draw() {
+        const [brand,accent,columns,price,contact] = fields;
+        grid.style.gridTemplateColumns = 'repeat(' + (Number(columns.value)||3) + ', minmax(0,1fr))';
+        grid.querySelectorAll('.co').forEach(el => el.textContent = brand.value.trim() || original);
+        grid.querySelectorAll('.co,.code').forEach(el => el.style.color = accent.value);
+        grid.querySelectorAll('.card').forEach(el => el.style.borderColor = accent.value);
+        grid.querySelectorAll('.price-pill').forEach(el => el.style.display = price.checked ? '' : 'none');
+        grid.querySelectorAll('.wa-btm').forEach(el => el.style.display = contact.checked ? '' : 'none');
+        document.getElementById('saved').textContent = '';
+      }
+      let prefs;
+      try { prefs = JSON.parse(localStorage.getItem(key)); } catch {}
+      for (const el of fields) {
+        const prop = el.type === 'checkbox' ? 'checked' : 'value';
+        if (typeof prefs?.[el.id] === typeof el[prop]) el[prop] = prefs[el.id];
+        el.oninput = draw;
+      }
+      draw();
+      document.getElementById('save').onclick = () => {
+        const prefs = Object.fromEntries(fields.map(el => [el.id, el.type === 'checkbox' ? el.checked : el.value]));
+        try {
+          localStorage.setItem(key, JSON.stringify(prefs));
+          document.getElementById('saved').textContent = 'Tersimpan';
+        } catch { document.getElementById('saved').textContent = 'Gagal menyimpan'; }
+      };
+    }
     window.onload = function() {
       setTimeout(() => {
         if (!window.location.search.includes('noprint')) {

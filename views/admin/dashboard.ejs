@@ -122,9 +122,22 @@
       </section>
       <% } %>
 
+      <div class="network-title"><i class="bi bi-diagram-3"></i> Jaringan akses
+        <button type="button" class="btn btn-sm" style="color:inherit;margin-left:auto" onclick="loadAccess()">↻ Perbarui</button>
+      </div>
+      <div class="stat-grid" aria-live="polite">
+        <% for (const [key,label,tone,icon] of [['active','Sesi PPPoE','p','ethernet'],['total','Total ONU','p','router'],['online','ONU online','s','wifi'],['offline','ONU offline','d','wifi-off']]) { %>
+          <a class="sc <%= tone %>" href="/admin/<%= key === 'active' ? 'mikrotik' : 'olts' %>">
+            <i class="bi bi-<%= icon %> sc-icon"></i>
+            <div class="sc-label"><%= label %></div>
+            <div class="sc-val" id="access-<%= key %>">…</div>
+            <div class="sc-sub" data-source="<%= key === 'active' ? 'pppoe' : 'olt' %>"><%= key === 'active' ? 'MikroTik' : 'OLT' %></div>
+          </a>
+        <% } %>
+      </div>
       <!-- ONU Stats -->
       <div class="network-title">
-        <i class="bi bi-router"></i> <%= t('admin.dashboard.onu_status_title', 'Status ONU') %>
+        <i class="bi bi-router"></i> <%= t('admin.dashboard.onu_status_title', 'Status ONU') %> · ACS <small id="acs-note"></small>
       </div>
       <div class="stat-grid">
         <div class="sc p">
@@ -521,10 +534,45 @@ function closeModal(id) { document.getElementById(id).classList.remove('show'); 
 document.querySelectorAll('.mo').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); }));
 
 // ── LOAD STATS ─────────────────────────────────────────────────
+const reading = new Set();
+function loadAccess() {
+  for (const source of ['olt','pppoe']) readAccess(source);
+}
+async function readAccess(source) {
+  if (reading.has(source)) return;
+  reading.add(source);
+  const label = source === 'olt' ? 'OLT' : 'MikroTik';
+  const notes = document.querySelectorAll('[data-source="' + source + '"]');
+  notes.forEach(n => n.textContent = label + ' · Memuat…');
+  let data, note = label + ' · Gagal dibaca';
+  try {
+    const response = await fetch('/admin/api/access/' + source, {cache:'no-store'});
+    if (response.ok) {
+      data = await response.json();
+      if (!data.error) note = !data.sources ? 'Belum ada ' + label + ' aktif'
+        : label + ' · ' + data.reporting + '/' + data.sources + ' terbaca';
+    }
+  } catch {} finally {
+    const keys = source === 'olt' ? ['total','online','offline'] : ['active'];
+    for (const key of keys) document.getElementById('access-' + key).textContent =
+      data?.reporting ? data[key].toLocaleString('id-ID') : '—';
+    notes.forEach(n => n.textContent = note);
+    reading.delete(source);
+  }
+}
+loadAccess();
 async function loadStats() {
   try {
     const res = await fetch('/admin/api/stats');
     const d   = await res.json();
+    document.getElementById('acs-note').textContent = d.error ? '· Tidak tersedia' : '';
+    if (d.error) {
+      for (const id of ['stat-total','stat-online','stat-offline','stat-warning','m-total','m-online','m-offline','m-pct','donut-pct','leg-online','leg-offline']) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = '—';
+      }
+      return;
+    }
     const total   = d.total   || 0;
     const online  = d.online  || 0;
     const offline = d.offline || 0;
@@ -975,6 +1023,7 @@ function refreshAll() {
 
 // This is the proper function to call for auto-refresh (which is now disabled)
 function manualRefreshAll() {
+  loadAccess();
   loadStats();
   loadDevices();
 }

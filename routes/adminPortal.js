@@ -668,6 +668,15 @@ router.post('/olts/:id/test-connection', requireAdminSession, restrictToAdmin, a
   }
 });
 
+router.use('/olts/:id/onu', requireAdminSession, (req, res, next) => {
+  try {
+    if (!require('../services/oltProfile').profileFor(req.params.id)) return next();
+    res.status(403).json({ success:false, message:'Profil OID lokal hanya untuk pemantauan' });
+  } catch {
+    res.status(503).json({ success:false, message:'Periksa profil OID lokal' });
+  }
+});
+
 router.post('/olts/:id/onu/:index/reboot', requireAdminSession, restrictToAdmin, async (req, res) => {
   try {
     await oltSvc.rebootOnu(req.params.id, req.params.index);
@@ -5306,6 +5315,17 @@ router.get('/api/genieacs/test', requireAdmin, async (req, res) => {
 });
 
 // ─── API ROUTES (existing) ──────────────────────────────────────────────────
+const accessSummary = require('../services/accessSummary');
+for (const [source, read] of Object.entries({
+  olt: () => accessSummary.oltSummary(oltSvc),
+  pppoe: () => accessSummary.pppSummary(mikrotikService)
+})) {
+  router.get('/api/access/' + source, requireAdmin, async (req, res) => {
+    try { res.json(await read()); }
+    catch { res.status(503).json({ error: 'Sumber belum tersedia' }); }
+  });
+}
+
 router.get('/api/stats', requireAdmin, async (req, res) => {
   try {
     const result = await customerDevice.listAllDevices(999999);
@@ -5735,11 +5755,11 @@ router.get('/vouchers/batches/:id/print', requireAdminSession, (req, res) => {
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;color:#0f172a}
 .v-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.vc{border:1px solid #0f172a;border-radius:10px;min-height:110px;padding:8px;position:relative;break-inside:avoid;overflow:hidden}
+.vc{border:1px solid #0f172a;border-radius:10px;min-height:110px;padding:8px 8px 24px;position:relative;break-inside:avoid;overflow:hidden}
 .vc:before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(59,130,246,.03),rgba(16,185,129,.025))}
 .vc>*{position:relative}
 .vh{font-weight:900;font-size:11px;letter-spacing:.2px}
-.vp{position:absolute;top:8px;right:8px;font-size:10.5px;font-weight:800;background:rgba(16,185,129,.16);border:1px solid rgba(16,185,129,.35);padding:2px 7px;border-radius:999px}
+.vp{display:inline-block;margin-top:3px;font-size:10.5px;font-weight:800;background:rgba(16,185,129,.16);border:1px solid rgba(16,185,129,.35);padding:2px 7px;border-radius:999px}
 .vm{font-size:10px;color:#334155;margin-top:6px}
 .vu{font-weight:950;font-size:18px;letter-spacing:1px;margin-top:8px;font-family:Consolas,monospace;line-height:1.15}
 .vf{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font-size:9.5px;color:#334155;white-space:nowrap}
@@ -5760,7 +5780,7 @@ body{margin:0;font-family:Arial,sans-serif;color:#0f172a}
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;color:#0f172a}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.card{border:1.5px solid #334155;border-radius:10px;padding:8px 8px 22px;min-height:110px;position:relative;break-inside:avoid}
+.tpl .card{display:block;border:1.5px solid #334155;border-radius:10px;padding:8px 8px 22px;min-height:110px;position:relative;break-inside:avoid}
 .hd{font-weight:800;font-size:11px}
 .code{font-weight:900;font-size:22px;letter-spacing:2px;margin-top:6px;font-family:Consolas,monospace}
 .meta{font-size:10px;color:#334155;margin-top:4px}
@@ -5791,7 +5811,7 @@ body{margin:0;font-family:Arial,sans-serif;color:#0f172a}
       const html = rows.map(r => `<div class="c">
   <div class="t">${r.company}</div>
   <div class="m">${r.profile}</div>
-  <div class="k">${r.username}</div>
+  <div class="k">${r.credential}</div>
   <div class="w">${r.validityText} • ${r.currency} ${r.priceText} • ${r.phone}</div>
 </div>`).join('\n');
       return `${css}<div class="g">\n${html}\n</div>`;

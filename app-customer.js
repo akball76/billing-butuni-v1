@@ -124,7 +124,7 @@ const app = express();
 const isProduction = process.env.NODE_ENV === 'production';
 const cookieSecure = getSetting('cookie_secure', isProduction);
 const trustProxySetting = getSetting('trust_proxy', true);
-app.set('trust proxy', trustProxySetting ? 1 : true);
+app.set('trust proxy', trustProxySetting ? 1 : false);
 
 // Only versioned public assets may bypass sessions and localization.
 const adminFiles = ['/css/admin.css', '/js/theme.js', '/js/soundbox.js'];

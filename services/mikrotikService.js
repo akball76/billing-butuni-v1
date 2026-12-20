@@ -697,6 +697,18 @@ async function createPppoeSecret({ username, password, profile, remoteAddress, r
   }
 }
 
+// Unlike the legacy list, report failures instead of substituting zero sessions.
+async function readPppSessions(routerId) {
+  const conn = await getConnection(routerId);
+  try {
+    const rows = await withTimeout(conn.client.menu('/ppp/active').get(), 10000, 'dashboard PPP');
+    if (!Array.isArray(rows)) throw Error('Invalid PPP response');
+    return rows;
+  } finally {
+    conn.api?.close();
+  }
+}
+
 async function getPppoeActive(routerId = null) {
   const ck = cacheKey(routerId, 'pppoeActive');
   const cached = getCachedList(ck, 2000); // Very short cache (2s) for real-time active sessions
@@ -2038,6 +2050,7 @@ module.exports = {
   setHotspotUserDisabled,
   upsertHotspotUser,
   getHotspotProfiles,
+  readPppSessions,
   getPppoeActive,
   getActivePppoeSessionsMap,
   getAllActiveSessionsMap,

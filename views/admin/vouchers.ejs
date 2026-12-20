@@ -474,9 +474,7 @@
       const used = `${b.used_count || 0}/${b.vouchers_count || 0}`;
       const routerName = b.router_name || I18N.defaultRouterName;
       const selectedStyle = String(document.getElementById('print_style')?.value || 'cards');
-      const printHref = selectedStyle === 'cards'
-        ? `/admin/vouchers/batches/${b.id}/print`
-        : `/admin/vouchers/batches/${b.id}/print?style=${encodeURIComponent(selectedStyle)}`;
+      const printHref = `/admin/vouchers/batches/${b.id}/print?style=${encodeURIComponent(selectedStyle)}&noprint=1`;
       return `
         <tr>
           <td class="mono">#${b.id}</td>

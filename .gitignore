@@ -67,3 +67,4 @@ settings.json.*
 *.pem
 *.key
 *.sqlite*
+/config/olt-profiles.json

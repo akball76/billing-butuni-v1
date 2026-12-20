@@ -1,3 +1,4 @@
+const { profileFor, readProfile } = require('./oltProfile');
 const snmp = require('net-snmp');
 const net = require('net');
 const Database = require('better-sqlite3');
@@ -335,7 +336,7 @@ const CARD_STATUS_MAP = {
 // ─── DB CRUD ────────────────────────────────────────────────────────────────
 
 function getAllOlts() {
-  return db.prepare('SELECT * FROM olts ORDER BY created_at DESC').all();
+  return db.prepare('SELECT id,name,host,brand,snmp_port,web_user,telnet_port,description,is_active,api_base_url FROM olts ORDER BY created_at DESC').all();
 }
 
 function getActiveOlts() {
@@ -371,11 +372,19 @@ function createOlt(data) {
 
 function updateOlt(id, data) {
   const prev = getOltById(id);
+  if (!prev) throw Error('OLT tidak ditemukan');
+  if (prev.host !== data.host && !data.snmp_community) throw Error('Isi ulang community untuk host baru');
+  if (prev.host === data.host) {
+    data = { ...data, snmp_community: data.snmp_community || prev.snmp_community,
+      web_password: data.web_password || prev.web_password };
+  }
+  statsCache.delete(id + ':false');
+  statsCache.delete(id + ':true');
   const apiBase = String(data.api_base_url || '').trim();
   const telnetPort = parseInt(data.telnet_port, 10);
   const enablePass = String(data.enable_password || '').trim().length > 0
     ? String(data.enable_password).trim()
-    : (prev && prev.enable_password) || null;
+    : (prev.host === data.host && prev.enable_password) || null;
   const stmt = db.prepare(`
     UPDATE olts 
     SET name = ?, host = ?, snmp_community = ?, snmp_port = ?, brand = ?, description = ?, is_active = ?, web_user = ?, web_password = ?, api_base_url = ?, telnet_port = ?, enable_password = ?
@@ -388,7 +397,7 @@ function updateOlt(id, data) {
     data.snmp_port,
     data.brand,
     data.description,
-    data.is_active ? 1 : 0,
+    Number(data.is_active) === 1 ? 1 : 0,
     data.web_user || '',
     data.web_password || '',
     apiBase || null,
@@ -858,30 +867,34 @@ const fetchHiosoOnuDetailViaTelnet = async (olt, full = false, stats = null) => 
 
 // ─── CORE SNMP FUNCTIONS ─────────────────────────────────────────────────────
 
-const slowWalk = async (session, baseOid, maxEntries = 5000) => {
+const slowWalk = async (session, baseOid, maxEntries = 5000, strict = false) => {
   const results  = {};
   let walkCount  = 0;
 
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     session.subtree(
       baseOid,
       20, // maxRepetitions (GETBULK size)
       (varbinds) => {
         for (const vb of varbinds) {
           if (!vb || vb.oid == null) continue;
-          if (snmp.isVarbindError(vb)) continue;
+          if (snmp.isVarbindError(vb)) {
+            if (strict) { reject(Error('SNMP gagal membaca tabel ONU')); return true; }
+            continue;
+          }
           if (!oidUnderBase(vb.oid, baseOid)) continue;
 
           const idx = extractIdx(vb.oid, baseOid);
           results[idx] = vb.value;
           walkCount++;
           if (walkCount >= maxEntries) {
+            if (strict) { reject(Error('Batas pembacaan tabel ONU tercapai')); return true; }
             break;
           }
         }
       },
       (error) => {
-        // Resolve results when done, ignoring errors
+        if (error && strict) return reject(error);
         resolve(results);
       }
     );
@@ -1773,6 +1786,9 @@ async function getOltStatsInternal(id, full = false) {
     uplink_tx:   0,
   };
 
+  let profile;
+  try { profile = profileFor(olt.id); }
+  catch { return { ...stats, error: 'Periksa config/olt-profiles.json' }; }
   const community  = olt.snmp_community || 'public';
   const brandKey   = (olt.brand || 'hioso').toLowerCase();
   
@@ -1825,7 +1841,7 @@ async function getOltStatsInternal(id, full = false) {
 
         if (!uptimeVbs[0] || uptimeVbs[0].type === snmp.ObjectType.NoSuchObject || uptimeVbs[0].type === snmp.ObjectType.EndOfMibView) {
           // Telnet Fallback for HIOSO/HSGQ if SNMP is not enabled
-          if (brandKey === 'hioso' || brandKey === 'hsgq') {
+          if (!profile && (brandKey === 'hioso' || brandKey === 'hsgq')) {
             const telnetData = await fetchHiosoOnuDetailViaTelnet(olt, full, stats);
             if (telnetData && telnetData.length > 0) {
               stats.status = 'Online';
@@ -1862,13 +1878,19 @@ async function getOltStatsInternal(id, full = false) {
             }
           }
 
-          stats.error = `Tidak dapat terhubung ke OLT ${olt.host}:${olt.snmp_port || 161} (${stats.error || 'Offline / Socket Closed'}). Pastikan IP OLT aktif & Community string ('${community}') benar.`;
+          stats.error = `Tidak dapat terhubung ke OLT ${olt.host}:${olt.snmp_port || 161} (${stats.error || 'Offline / Socket Closed'}). Pastikan IP OLT aktif & community SNMP benar.`;
           safeResolve(stats);
           return;
         }
 
         stats.uptime = decodeUptime(uptimeVbs[0].value);
         stats.status = 'Online';
+
+        if (profile) {
+          const data = await readProfile(profile, full, oid => slowWalk(session, oid, 5001, true));
+          safeResolve({ ...stats, ...data });
+          return;
+        }
 
         // 3. Deteksi profil yang cocok
         let activeProfile = null;
@@ -1931,7 +1953,6 @@ async function getOltStatsInternal(id, full = false) {
         stats.snmpConfig = {
           host: olt.host,
           port: olt.snmp_port || 161,
-          community: olt.snmp_community || 'public',
           brand: olt.brand
         };
         const onlineVals = getOnlineValues(detectedBrandKey, activeProfile);

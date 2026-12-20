@@ -2160,7 +2160,7 @@ router.get('/app/admin/routers', requireAdminApiAuth, (req, res) => {
 // ─── ADMIN NATIVE: OLT ──────────────────────────────────────────────────────
 router.get('/app/admin/olts', requireAdminApiAuth, (req, res) => {
   try {
-    const rows = db.prepare(`SELECT id, name, host, port, brand, snmp_community, is_active FROM olts ORDER BY id ASC`).all() || [];
+    const rows = db.prepare(`SELECT id, name, host, snmp_port AS port, brand, is_active FROM olts ORDER BY id ASC`).all() || [];
     res.json({ success: true, data: rows });
   } catch (e) {
     res.status(500).json({ success: false, message: e.message });
