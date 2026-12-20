@@ -1,5 +1,5 @@
 <!-- views/admin/partials/sidebar.ejs -->
-<script src="/js/theme.js"></script>
+<script src="/js/theme.js?v=<%= adminAssetVersion %>"></script>
 <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
 <aside class="sidebar" id="sidebar">
   <div class="sb-brand">
@@ -189,7 +189,7 @@
   });
 </script>
 
-<script src="/js/soundbox.js"></script>
+<script defer src="/js/soundbox.js?v=<%= adminAssetVersion %>"></script>
 
 <!-- Bottom Navigation (Mobile Only) -->
 <nav class="bottom-nav" id="bottomNav">

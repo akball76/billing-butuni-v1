@@ -126,6 +126,22 @@ const cookieSecure = getSetting('cookie_secure', isProduction);
 const trustProxySetting = getSetting('trust_proxy', true);
 app.set('trust proxy', trustProxySetting ? 1 : true);
 
+// Only versioned public assets may bypass sessions and localization.
+const adminFiles = ['/css/admin.css', '/js/theme.js', '/js/soundbox.js'];
+const assetHash = crypto.createHash('sha256');
+for (const file of adminFiles) assetHash.update(fs.readFileSync(path.join(__dirname, 'public', file)));
+app.locals.adminAssetVersion = assetHash.digest('hex').slice(0, 16);
+const assetOptions = {maxAge:'1y', immutable:true, index:false, redirect:false};
+app.use('/vendor', express.static(path.join(__dirname, 'public/vendor'), assetOptions));
+const serveAdminFile = express.static(path.join(__dirname, 'public'), assetOptions);
+app.get(adminFiles, (req, res, next) => {
+  if (req.query.v !== app.locals.adminAssetVersion) return next();
+  return serveAdminFile(req, res, next);
+});
+
+// Reuse compiled templates, not rendered HTML or session data.
+if (process.env.NODE_ENV !== 'development') app.enable('view cache');
+
 // Middleware dasar
 app.use(express.json({
   limit: '1mb',

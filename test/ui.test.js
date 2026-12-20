@@ -69,3 +69,15 @@ test('PWA caches only anonymous public pages and local assets, never a customer 
   handlers.fetch({request,respondWith:promise=>task=promise});
   assert.equal(await (await task).text(),'/customer/login');
 });
+
+test('Admin navigation has local styles and scripts even without CDN access', () => {
+  const files = fs.readdirSync(path.join(__dirname, '../views/admin'), {recursive:true});
+  for (const file of files.filter(file => file.endsWith('.ejs'))) {
+    const template = read(path.join('views/admin',file));
+    assert.doesNotMatch(template, /<(?:script|link)\b[^>]*?(?:src|href)=["']https?:/i, file);
+    for (const [,asset] of template.matchAll(/(?:src|href)="(\/vendor\/[^"]+)"/g)) {
+      assert.ok(fs.existsSync(path.join(__dirname, '../public',asset)), asset);
+    }
+  }
+  assert.doesNotMatch(read('public/css/admin.css'), /@import.*https?:/);
+});

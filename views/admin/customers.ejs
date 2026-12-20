@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title><%= t('admin.customers.title', 'Pelanggan') %> | <%= company %></title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/vendor/bootstrap-icons-1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/vendor/leaflet-1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script defer src="/vendor/leaflet-1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <link rel="stylesheet" href="/css/admin.css?v=<%= adminAssetVersion %>">
   <style>
     .usage-bar { height: 4px; background: var(--bg3); border-radius: 2px; margin: 4px 0; overflow: hidden; width: 100px; }
     .usage-fill { height: 100%; width: var(--p, 0%); background: var(--b, var(--primary)); transition: width 0.3s; }
@@ -214,41 +214,14 @@
               </td>
               <td class="cust-conn-cell" data-username="<%= String(c.pppoe_username || c.hotspot_username || '').trim().toLowerCase() %>">
                 <% 
-                  const username = String(c.pppoe_username || c.hotspot_username || '').trim().toLowerCase();
-                  const session = username && typeof activeSessionsMap !== 'undefined' && activeSessionsMap && activeSessionsMap.get ? activeSessionsMap.get(username) : null;
-                  const isOnline = !!session;
-                  
-                  const rxBytes = session && session.bytesIn ? session.bytesIn : (c.bytes_in || 0);
-                  const txBytes = session && session.bytesOut ? session.bytesOut : (c.bytes_out || 0);
-                  
-                  function fmtB(b) {
-                    const num = Number(b) || 0;
-                    if (num <= 0) return '0 B';
-                    const k = 1024;
-                    const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
-                    const i = Math.floor(Math.log(num) / Math.log(k));
-                    return (num / Math.pow(k, i)).toFixed(1) + ' ' + sizes[i];
-                  }
+                  const hasLogin = c.pppoe_username || c.hotspot_username;
                 %>
-                <% if (isOnline) { %>
-                  <span class="badge" style="background:rgba(16,185,129,0.18);color:#10b981;border:1px solid rgba(16,185,129,0.35);font-weight:700">
-                    <i class="bi bi-circle-fill" style="font-size:7px;margin-right:4px"></i>ONLINE
-                  </span>
-                  <div style="font-size:12px;font-weight:800;color:var(--text);margin-top:3px">
-                    <i class="bi bi-clock-history text-success me-1"></i><span class="conn-uptime"><%= session.uptime %></span>
-                  </div>
-                  <div style="font-size:10px;color:var(--muted)">
-                    <span class="conn-ip"><%= session.ip %></span><% if (session.type) { %> (<%= session.type.toUpperCase() %>)<% } %>
-                  </div>
-                <% } else { %>
-                  <span class="badge" style="background:rgba(148,163,184,0.12);color:var(--muted);border:1px solid rgba(148,163,184,0.25)">
-                    <i class="bi bi-circle-fill" style="font-size:7px;margin-right:4px"></i>OFFLINE
-                  </span>
-                  <div style="font-size:10px;color:var(--muted);margin-top:3px">Tidak Terhubung</div>
-                <% } %>
+                <span class="badge bm conn-state"><%= hasLogin ? 'Memeriksa…' : '—' %></span>
+                <div class="conn-uptime" style="font-size:12px;margin-top:3px"></div>
+                <div class="conn-ip" style="font-size:10px;color:var(--muted)"></div>
                 <div style="font-size:11px;margin-top:4px;display:flex;gap:6px;font-family:monospace;flex-wrap:wrap">
-                  <span style="color:var(--info)" title="Download (Receive)"><i class="bi bi-arrow-down"></i>RX: <strong class="conn-rx"><%= fmtB(rxBytes) %></strong></span>
-                  <span style="color:var(--tx-color)" title="Upload (Transmit)"><i class="bi bi-arrow-up"></i>TX: <strong class="conn-tx"><%= fmtB(txBytes) %></strong></span>
+                  <span style="color:var(--info)" title="Download (Receive)"><i class="bi bi-arrow-down"></i>RX: <strong class="conn-rx">—</strong></span>
+                  <span style="color:var(--tx-color)" title="Upload (Transmit)"><i class="bi bi-arrow-up"></i>TX: <strong class="conn-tx">—</strong></span>
                 </div>
               </td>
               <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
@@ -1236,10 +1209,9 @@
 </div>
 
 
-<script id="customers-data" type="application/json"><%- JSON.stringify(customers) %></script>
-<script id="sessions-data" type="application/json"><%- JSON.stringify(Array.from(typeof activeSessionsMap !== 'undefined' && activeSessionsMap && activeSessionsMap.entries ? activeSessionsMap.entries() : [])) %></script>
-<script id="settings-data" type="application/json"><%- JSON.stringify(settings) %></script>
-<script id="routers-data" type="application/json"><%- JSON.stringify(routers || []) %></script>
+<script id="customers-data" type="application/json"><%- JSON.stringify(customers).replace(/</g,'\\u003c') %></script>
+<script id="settings-data" type="application/json"><%- JSON.stringify({office_lat:settings.office_lat,office_lng:settings.office_lng}).replace(/</g,'\\u003c') %></script>
+<script id="routers-data" type="application/json"><%- JSON.stringify((routers || []).map(({id,name})=>({id,name}))).replace(/</g,'\\u003c') %></script>
 <script id="pay-months-data" type="application/json"><%- JSON.stringify((lang === 'en')
   ? ['January','February','March','April','May','June','July','August','September','October','November','December']
   : ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember']) %></script>
@@ -1271,8 +1243,9 @@ function safeParseJSON(elementId, fallback = []) {
 }
 
 const customersData = safeParseJSON('customers-data', []);
-const activeSessionsArray = safeParseJSON('sessions-data', []);
-const activeSessionsMapObj = new Map(Array.isArray(activeSessionsArray) ? activeSessionsArray : []);
+let activeSessionsMapObj = new Map();
+let sessionStatus = 'Memeriksa…';
+let fetchingSessions = false;
 const routersData = safeParseJSON('routers-data', []);
 const appSettings = safeParseJSON('settings-data', {});
 let pickerMap, pickerMarker, activePickerType;
@@ -1316,53 +1289,15 @@ function viewCustDetail(idx) {
       return;
     }
 
-    const username = String(c.pppoe_username || c.hotspot_username || c.name || '').trim().toLowerCase();
-    const session = activeSessionsMapObj && activeSessionsMapObj.get ? activeSessionsMapObj.get(username) : null;
-    const isOnline = !!session;
-
     if (document.getElementById('v_cust_name')) document.getElementById('v_cust_name').textContent = c.name || '-';
     if (document.getElementById('v_cust_id')) document.getElementById('v_cust_id').textContent = c.id || '-';
 
-    if (document.getElementById('v_online_badge')) {
-      if (isOnline) {
-        document.getElementById('v_online_badge').innerHTML = `
-          <span class="badge" style="background:rgba(16,185,129,0.18);color:#10b981;border:1px solid rgba(16,185,129,0.35);font-size:12px;padding:6px 12px;font-weight:800">
-            <i class="bi bi-circle-fill" style="font-size:8px;margin-right:6px"></i>ONLINE
-          </span>
-        `;
-      } else {
-        document.getElementById('v_online_badge').innerHTML = `
-          <span class="badge" style="background:rgba(148,163,184,0.12);color:var(--muted);border:1px solid rgba(148,163,184,0.25);font-size:12px;padding:6px 12px">
-            <i class="bi bi-circle-fill" style="font-size:8px;margin-right:6px"></i>OFFLINE
-          </span>
-        `;
-      }
-    }
-
+    updateDetailModalLive(idx);
     if (document.getElementById('v_username')) document.getElementById('v_username').textContent = c.pppoe_username || c.hotspot_username || '-';
     if (document.getElementById('v_password')) document.getElementById('v_password').textContent = c.pppoe_password || c.hotspot_password || '-';
-    if (document.getElementById('v_ip')) document.getElementById('v_ip').textContent = (session && session.ip) ? session.ip : (c.static_ip || '-');
-    if (document.getElementById('v_mac')) document.getElementById('v_mac').textContent = (session && session.callerId) ? session.callerId : (c.mac_address || '-');
-    
     const routerObj = (routersData || []).find(r => Number(r.id) === Number(c.router_id));
     if (document.getElementById('v_router_name')) document.getElementById('v_router_name').textContent = routerObj ? routerObj.name : (c.router_id ? ('Router #' + c.router_id) : '-');
     if (document.getElementById('v_conn_type')) document.getElementById('v_conn_type').textContent = (c.connection_type || 'pppoe').toUpperCase();
-    if (document.getElementById('v_uptime')) document.getElementById('v_uptime').textContent = session ? (session.uptime || 'Active') : 'Tidak Terhubung (Offline)';
-
-    const rxBytes = session && session.bytesIn ? session.bytesIn : (c.bytes_in || 0);
-    const txBytes = session && session.bytesOut ? session.bytesOut : (c.bytes_out || 0);
-    const totalBytes = rxBytes + txBytes;
-
-    if (document.getElementById('v_rx_fmt')) document.getElementById('v_rx_fmt').textContent = formatBytesVal(rxBytes);
-    if (document.getElementById('v_rx_bytes')) document.getElementById('v_rx_bytes').textContent = Number(rxBytes).toLocaleString('id-ID') + ' Bytes';
-    if (document.getElementById('v_tx_fmt')) document.getElementById('v_tx_fmt').textContent = formatBytesVal(txBytes);
-    if (document.getElementById('v_tx_bytes')) document.getElementById('v_tx_bytes').textContent = Number(txBytes).toLocaleString('id-ID') + ' Bytes';
-    
-    const limitGB = c.fup_limit_gb || 0;
-    const useFup = c.use_fup === 1;
-    const fupText = useFup && limitGB > 0 ? `${((c.fup_used || 0)/1e9).toFixed(2)} / ${limitGB} GB${c.fup_applied ? ' · Profil ' + c.fup_applied : ''}` : formatBytesVal(totalBytes) + ' (Unlimited)';
-    if (document.getElementById('v_total_fup')) document.getElementById('v_total_fup').textContent = fupText;
-
     if (document.getElementById('v_nik')) document.getElementById('v_nik').textContent = c.nik || '-';
     if (document.getElementById('v_phone')) document.getElementById('v_phone').textContent = c.phone || '-';
     if (document.getElementById('v_address_area')) document.getElementById('v_address_area').textContent = (c.address || '-') + (c.area ? ` [Area: ${c.area}]` : '');
@@ -1399,67 +1334,74 @@ function viewCustDetail(idx) {
 
 let currentDetailIdx = null;
 
+function setSessionBadge(badge, name, live) {
+  if (!badge) return;
+  badge.className = 'badge conn-state ' + (live ? 'bs' : 'bm');
+  badge.textContent = live ? 'ONLINE' : !name ? '—' : sessionStatus || 'OFFLINE';
+}
+
+function renderConnections() {
+  document.querySelectorAll('.cust-conn-cell').forEach((cell, idx) => {
+    const customer = customersData[idx];
+    const name = cell.dataset.username;
+    const live = name && activeSessionsMapObj.get(name);
+    setSessionBadge(cell.querySelector('.conn-state'), name, live);
+    cell.querySelector('.conn-uptime').textContent = live ? live.uptime || '-' : '';
+    cell.querySelector('.conn-ip').textContent = live ? (live.ip || '-') + (live.type ? ' (' + live.type.toUpperCase() + ')' : '') : '';
+    cell.querySelector('.conn-rx').textContent = formatBytesVal(live ? live.bytesIn : customer?.bytes_in);
+    cell.querySelector('.conn-tx').textContent = formatBytesVal(live ? live.bytesOut : customer?.bytes_out);
+  });
+  if (currentDetailIdx !== null) updateDetailModalLive(currentDetailIdx);
+}
+
 async function fetchLiveSessions() {
+  if (fetchingSessions || document.hidden || !customersData.length) return;
+  fetchingSessions = true;
   try {
-    const res = await fetch('/admin/api/customers/live-sessions');
-    if (!res.ok) return;
+    const res = await fetch('/admin/api/customers/live-sessions', {cache:'no-store'});
+    if (!res.ok) throw Error('HTTP ' + res.status);
     const data = await res.json();
-    if (!data.ok || !data.sessions) return;
-
-    for (const [uname, session] of Object.entries(data.sessions)) {
-      activeSessionsMapObj.set(uname.toLowerCase(), session);
-    }
-
-    document.querySelectorAll('.cust-conn-cell').forEach(cell => {
-      const username = cell.dataset.username;
-      if (!username) return;
-      const s = data.sessions[username];
-      const rxEl = cell.querySelector('.conn-rx');
-      const txEl = cell.querySelector('.conn-tx');
-      const uptimeEl = cell.querySelector('.conn-uptime');
-      const ipEl = cell.querySelector('.conn-ip');
-
-      if (s) {
-        if (rxEl) rxEl.textContent = formatBytesVal(s.bytesIn);
-        if (txEl) txEl.textContent = formatBytesVal(s.bytesOut);
-        if (uptimeEl) uptimeEl.textContent = s.uptime || '-';
-        if (ipEl) ipEl.textContent = s.ip || '-';
-      }
-    });
-
-    if (currentDetailIdx !== null) {
-      updateDetailModalLive(currentDetailIdx);
-    }
+    if (!data.ok || !data.sessions) throw Error('Data sesi tidak tersedia');
+    activeSessionsMapObj = new Map(Object.entries(data.sessions).map(([name,s]) => [name.toLowerCase(),s]));
+    sessionStatus = '';
   } catch (err) {
+    activeSessionsMapObj.clear();
+    sessionStatus = 'Status belum tersedia';
     console.warn('Live sessions fetch error:', err);
+  } finally {
+    fetchingSessions = false;
   }
+  renderConnections();
 }
 
 function updateDetailModalLive(idx) {
-  const c = customersData[idx];
-  if (!c) return;
-  const username = String(c.pppoe_username || c.hotspot_username || c.name || '').trim().toLowerCase();
-  const session = activeSessionsMapObj.get(username);
-  if (session) {
-    const rxBytes = session.bytesIn || 0;
-    const txBytes = session.bytesOut || 0;
+    const c = customersData[idx];
+    if (!c) return;
+    const username = String(c.pppoe_username || c.hotspot_username || '').trim().toLowerCase();
+    const session = activeSessionsMapObj.get(username);
+    const badge = document.createElement('span');
+    setSessionBadge(badge, username, session);
+    document.getElementById('v_online_badge')?.replaceChildren(badge);
+    const rxBytes = session?.bytesIn ?? c.bytes_in ?? 0;
+    const txBytes = session?.bytesOut ?? c.bytes_out ?? 0;
     const totalBytes = rxBytes + txBytes;
 
     if (document.getElementById('v_rx_fmt')) document.getElementById('v_rx_fmt').textContent = formatBytesVal(rxBytes);
     if (document.getElementById('v_rx_bytes')) document.getElementById('v_rx_bytes').textContent = Number(rxBytes).toLocaleString('id-ID') + ' Bytes';
     if (document.getElementById('v_tx_fmt')) document.getElementById('v_tx_fmt').textContent = formatBytesVal(txBytes);
     if (document.getElementById('v_tx_bytes')) document.getElementById('v_tx_bytes').textContent = Number(txBytes).toLocaleString('id-ID') + ' Bytes';
-    if (document.getElementById('v_uptime')) document.getElementById('v_uptime').textContent = session.uptime || 'Active';
-    if (document.getElementById('v_ip')) document.getElementById('v_ip').textContent = session.ip || (c.static_ip || '-');
-    if (document.getElementById('v_mac')) document.getElementById('v_mac').textContent = session.callerId || (c.mac_address || '-');
+    if (document.getElementById('v_uptime')) document.getElementById('v_uptime').textContent = session ? session.uptime || 'Active' : sessionStatus || 'Tidak Terhubung (Offline)';
+    if (document.getElementById('v_ip')) document.getElementById('v_ip').textContent = session?.ip || (c.static_ip || '-');
+    if (document.getElementById('v_mac')) document.getElementById('v_mac').textContent = session?.callerId || (c.mac_address || '-');
 
     const limitGB = c.fup_limit_gb || 0;
     const useFup = c.use_fup === 1;
     const fupText = useFup && limitGB > 0 ? `${((c.fup_used || 0)/1e9).toFixed(2)} / ${limitGB} GB${c.fup_applied ? ' · Profil ' + c.fup_applied : ''}` : formatBytesVal(totalBytes) + ' (Unlimited)';
     if (document.getElementById('v_total_fup')) document.getElementById('v_total_fup').textContent = fupText;
-  }
 }
 
+fetchLiveSessions();
+document.addEventListener('visibilitychange', fetchLiveSessions);
 setInterval(fetchLiveSessions, 5000);
 
 function filterByStatus(statusVal) {

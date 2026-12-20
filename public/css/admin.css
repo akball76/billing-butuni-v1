@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@font-face{font-family:Inter;font-weight:100 900;font-style:normal;font-display:swap;src:url('/vendor/fontsource-variable-inter-5.2.5/files/inter-latin-wght-normal.woff2') format('woff2')}
 
 :root {
   --bg:       #0d1117;

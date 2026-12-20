@@ -3,7 +3,7 @@
  */
 const express = require('express');
 const router = express.Router();
-const { getSetting, getSettings, saveSettings, getNowLocal, getCurrentDateInTimezone, getCurrentTimeInfo, getNowLocalISO, formatDateLocal, formatTimeLocal, parseDateInTimezone } = require('../config/settingsManager');
+const { getSetting, getSettings, getSettingsWithCache, saveSettings, getNowLocal, getCurrentDateInTimezone, getCurrentTimeInfo, getNowLocalISO, formatDateLocal, formatTimeLocal, parseDateInTimezone } = require('../config/settingsManager');
 const { logger } = require('../config/logger');
 const db = require('../config/database');
 const customerDevice = require('../services/customerDeviceService');
@@ -551,7 +551,7 @@ router.use((req, res, next) => {
   res.locals.session = req.session;
   res.locals.sidebarSections = sidebarMenuSvc.getSidebarSections(req.session);
   res.locals.sidebarBottomNavItems = sidebarMenuSvc.getBottomNavItems(req.session);
-  res.locals.settings = getSettings();
+  res.locals.settings = getSettingsWithCache();
   res.locals.company = company();
   res.locals.formatDateLocal = formatDateLocal;
   res.locals.formatTimeLocal = formatTimeLocal;
@@ -1810,7 +1810,7 @@ router.get('/customers/:id/sticker-onu', requireAdminSession, async (req, res) =
 });
 
 // ─── CUSTOMERS ─────────────────────────────────────────────────────────────
-router.get('/customers', requireAdminSession, requireSidebarMenuAccess('customers'), async (req, res) => {
+router.get('/customers', requireAdminSession, requireSidebarMenuAccess('customers'), (req, res) => {
   const { search = '', status: filterStatus = '', area: filterArea = '' } = req.query;
   const selectedRouterId = req.selectedRouterId || (req.query.router_id ? Number(req.query.router_id) : null);
   const customers = customerSvc.getAllCustomers(search, selectedRouterId, filterStatus, filterArea);
@@ -1823,17 +1823,10 @@ router.get('/customers', requireAdminSession, requireSidebarMenuAccess('customer
   const areas = customerSvc.getAllCustomerAreas();
   const masterAreas = areaSvc.getAllAreas();
 
-  let activeSessionsMap = new Map();
-  try {
-    activeSessionsMap = await mikrotikService.getAllActiveSessionsMap();
-  } catch (e) {
-    logger.warn('[Customers] Failed to fetch active sessions map:', e.message);
-  }
-
   res.render('admin/customers', {
     title: 'Data Pelanggan', company: company(), activePage: 'customers',
-    customers, stats, packages, routers, olts, odps, collectors, areas, masterAreas, activeSessionsMap, search, filterStatus, filterArea, selectedRouterId, msg: flashMsg(req),
-    settings: getSettings()
+    customers, stats, packages, routers, olts, odps, collectors, areas, masterAreas, search, filterStatus, filterArea, selectedRouterId, msg: flashMsg(req),
+    settings: res.locals.settings
   });
 });
 
