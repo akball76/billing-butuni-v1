@@ -5,7 +5,7 @@
   const templates = [...$('ticket-templates').content.querySelectorAll('.ticket')];
   let tickets = [];
   const key = 'butuni.voucher.studio.v1';
-  const fields = ['brand','note','color','theme','paper','cols','price','duration'];
+  const fields = ['dns','quota','wa','brand','note','color','theme','paper','cols','price','duration'];
   const labels = { heading:'Nama & harga',package:'Profil & durasi',access:'Kode akses',foot:'Catatan' };
   const assets = {logo:'',back:''};
   const pending = new Set();
@@ -61,8 +61,52 @@
     });
   }
 
+  const priceColors = {
+    1000:['#0284C7','#E0F2FE'],2000:['#7C3AED','#EDE9FE'],3000:['#0D9488','#CCFBF1'],
+    5000:['#EA580C','#FFEDD5'],10000:['#DB2777','#FCE7F3'],15000:['#16A34A','#DCFCE7'],
+    20000:['#2563EB','#DBEAFE'],30000:['#E11D48','#FFE4E6'],60000:['#D97706','#FEF3C7'],
+    50000:['#9333EA','#F3E8FF']
+  };
+  function activeTime(text) {
+    const w = text.match(/(\d+)w/i), d = text.match(/(\d+)d/i);
+    if (w || d) return (Number(w?.[1] || 0)*7 + Number(d?.[1] || 0)) + ' HARI';
+    const h = text.match(/(\d+)h/i), m = text.match(/(\d+)m/i);
+    return h ? h[1]+' JAM' : m ? m[1]+' MENIT' : '';
+  }
+  function compactCard(t,compact) {
+    const canvas = t.querySelector('canvas');
+    const parent = t.querySelector(compact ? '.mini-side' : '.access');
+    if (parent !== canvas.parentNode) parent.append(canvas);
+    if (!compact) return;
+    const logo = t.querySelector('.mini-logo');
+    logo.hidden = !assets.logo;
+    if (assets.logo && logo.src !== assets.logo) logo.src = assets.logo;
+    const name = t.querySelector('.mini-name');
+    name.hidden = !!assets.logo;
+    name.textContent = $('brand').value;
+    t.querySelector('.mini-price').hidden = !$('price').checked;
+    t.querySelector('.mini-meta b').textContent = $('brand').value;
+    t.querySelector('.mini-meta strong').textContent = $('dns').value ? ' | '+$('dns').value : '';
+    const time = $('duration').checked && activeTime(sheet.dataset.validity);
+    t.querySelector('.mini-time').hidden = !time;
+    t.querySelector('.mini-time b').textContent = time || '';
+    t.querySelector('.mini-quota').textContent = $('quota').value;
+    t.querySelector('.mini-limits').hidden = !time && !$('quota').value;
+    t.querySelector('.mini-footer span').textContent = $('wa').value;
+    const code = t.querySelector('.mini-credentials');
+    code.style.fontSize = (code.textContent.length > 26 ? 8 : code.textContent.length > 12 ? 10 : 12)+'px';
+  }
+
   function design() {
     const paper = $('paper').value;
+    const compact = paper === 'f4';
+    $('compact-options').hidden = !compact;
+    for (const id of ['style-row','note-row','ordering']) $(id).hidden = compact;
+    $('back').parentElement.hidden = compact;
+    $('clear-back').hidden = compact;
+    const colors = priceColors[sheet.dataset.price] || priceColors[1000];
+    sheet.style.setProperty('--accent',colors[0]);
+    sheet.style.setProperty('--soft',colors[1]);
     sheet.dataset.mode = paper;
     sheet.dataset.theme = $('theme').value;
     $('cols').disabled = paper !== 'a4';
@@ -82,6 +126,7 @@
     for (const t of tickets) {
       t.hidden = Boolean($('unused')?.checked && t.dataset.used === '1');
       if (!t.hidden) count++;
+      compactCard(t,compact);
       t.querySelector('.brand').textContent = $('brand').value;
       t.querySelector('.note').textContent = $('note').value;
       for (const id of ['price','duration']) t.querySelector('.'+id).hidden = !$(id).checked;
@@ -92,7 +137,7 @@
     }
     $('count').textContent = count+' / '+tickets.length+' voucher';
     $('print').disabled = !count || pending.size > 0;
-    $('paper-rule').textContent = paper === 'a4' ? '@page{size:A4 portrait;margin:8mm}' :
+    $('paper-rule').textContent = compact ? '@page{size:215mm 330mm;margin:4mm}' : paper === 'a4' ? '@page{size:A4 portrait;margin:8mm}' :
       '@page{size:'+paper+'mm '+(paper==='58' ? 110:100)+'mm;margin:3mm}';
   }
 
@@ -163,6 +208,10 @@
     if (!qr()) { $('qr-section').open = true; $('target').focus(); return; }
     if (pending.size) return;
     await document.fonts.ready;
+    if ($('paper').value === 'f4' && tickets.some(t => !t.hidden && [...t.querySelectorAll('.mini,.mini-left,.mini-side,.mini-head,.mini-footer')].some(el => el.scrollWidth > el.clientWidth+1 || el.scrollHeight > el.clientHeight+1))) {
+      message('Teks melebihi kartu F4. Pendekkan isian atau pilih A4 untuk kode panjang.');
+      return;
+    }
     const logo = sheet.querySelector('img:not([hidden])');
     if (logo) {
       try { await logo.decode(); }

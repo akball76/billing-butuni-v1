@@ -5708,6 +5708,11 @@ function voucherStudio(res, batch, vouchers) {
   });
 }
 
+router.get('/vouchers/hotspot-login', requireAdminSession, (req,res) => {
+  res.set('Cache-Control','private, no-store');
+  res.render('admin/hotspot_login_studio', {company:company(), contact:getSettings().company_phone || ''});
+});
+
 router.get('/vouchers/designer', requireAdminSession, (req,res) => {
   voucherStudio(res, {id:null,profile_name:'Hotspot 5 Mbps',price:5000,validity:'3h'},
     [{code:'DEMO-123',password:'DEMO-123'}, {code:'DEMO-456',password:'EXAMPLE'}]);

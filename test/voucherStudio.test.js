@@ -48,3 +48,38 @@ test('QR payload preserves special characters and refuses non-HTTPS destinations
     assert.equal(canvas.width,0);
   }
 });
+
+test('F4 follows the uploaded price palette and largest time unit',()=>{
+  const source=fs.readFileSync(path.join(__dirname,'../public/js/voucher-studio.js'),'utf8');
+  const {priceColors,activeTime}=vm.runInNewContext(source.slice(source.indexOf('const priceColors'),source.indexOf('function compactCard'))+';({priceColors,activeTime})');
+  assert.equal(Object.keys(priceColors).length,10);
+  assert.equal(priceColors[3000][0],'#0D9488');
+  assert.equal(priceColors[60000][1],'#FEF3C7');
+  for(const [input,expected] of [['1w2d3h','9 HARI'],['24h5m','24 JAM'],['1d1h','1 HARI'],['15m','15 MENIT'],['','']]){
+    assert.equal(activeTime(input),expected);
+  }
+});
+
+const loginPage=require('../public/js/hotspot-login-studio');
+const model={brand:'WiFi',title:'Halo',intro:'Petunjuk',mode:'dark',cta:'Masuk',plans:'1 Hari',contact:'CS',method:'both'};
+test('Hotspot preview has no router action or submitted secrets',()=>{
+  const html=loginPage(model,true);
+  assert.doesNotMatch(html,/\$\(|name="password"|action=|md5\.js/);
+  assert.match(html,/Simulasi selesai/);
+});
+test('Hotspot export posts through RouterOS and uses its own CHAP helper',()=>{
+  const html=loginPage(model,false);
+  assert.match(html,/method="post" action="\$\(link-login-only\)"/);
+  assert.match(html,/\$\(if chap-id\)<script src="md5.js">/);
+  assert.match(html,/id="voucher"/);
+  assert.match(html,/id="member"/);
+  assert.doesNotMatch(loginPage({...model,method:'member'},false),/<nav>/);
+  assert.match(loginPage({...model,method:'voucher'},false),/id="password-row" hidden/);
+});
+test('Custom text stays inert in HTML and RouterOS templates',()=>{
+  const text='<script>alert(1)</script>$(if error)';
+  const html=loginPage({...model,title:text,brand:text,plans:text,back:'url(http://invalid)',accent:text},false);
+  assert.doesNotMatch(html,/<script>alert|http:\/\/invalid/);
+  assert.match(html,/&lt;script&gt;alert\(1\)&lt;\/script&gt;&#36;\(if error\)/);
+  assert.equal(html.match(/\$\(if error\)/g).length,1);
+});

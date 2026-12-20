@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Voucher Designer · <%= company %></title>
-<link rel="stylesheet" href="/css/voucher-studio.css">
+<link rel="stylesheet" href="/css/voucher-studio.css?v=f4-1">
 <style id="paper-rule"></style>
 <script defer src="/vendor/qrcode-1.5.1/build/qrcode.js"></script>
-<script defer src="/js/voucher-studio.js"></script>
+<script defer src="/js/voucher-studio.js?v=f4-1"></script>
 </head>
 <body>
 <header>
@@ -20,13 +20,20 @@
   <h1>Voucher Designer</h1>
   <p>Desain tersimpan di browser ini. Kode voucher dan alamat login tidak ikut disimpan.</p>
   <div class="pair">
-    <label>Kertas<select id="paper"><option value="a4">A4</option><option value="58">Termal 58 mm</option><option value="80">Termal 80 mm</option></select></label>
+    <label>Kertas<select id="paper"><option value="f4">F4 · Kode warna</option><option value="a4">A4</option><option value="58">Termal 58 mm</option><option value="80">Termal 80 mm</option></select></label>
     <label>Kolom A4<select id="cols"><option>2</option><option>3</option><option>1</option></select></label>
   </div>
+  <div id="compact-options">
+    <p>F4 215 × 330 mm · 5 kolom · warna otomatis sesuai harga. QR opsional.</p>
+    <label>DNS hotspot<input id="dns" maxlength="48" placeholder="wifi.example.com"></label>
+    <div class="pair"><label>Kuota tercetak<input id="quota" maxlength="16" placeholder="Mis. 2 GB"></label>
+    <label>WhatsApp<input id="wa" maxlength="24" value="<%= contact %>"></label></div>
+    <p>Kuota hanya dicetak. Sesuaikan dengan profil di router.</p>
+  </div>
   <label>Nama WiFi<input id="brand" maxlength="48" value="<%= company %>"></label>
-  <div class="pair"><label>Gaya<select id="theme"><option value="fort">Keraton</option><option value="stripe">Garis</option><option value="mono">Hemat tinta</option></select></label>
+  <div class="pair" id="style-row"><label>Gaya<select id="theme"><option value="fort">Keraton</option><option value="stripe">Garis</option><option value="mono">Hemat tinta</option></select></label>
   <label>Warna utama<input id="color" type="color" value="#15447d"></label></div>
-  <label>Catatan / kontak<input id="note" maxlength="95" value="<%= contact ? 'CS ' + contact : 'Simpan kode ini selama masa aktif.' %>"></label>
+  <label id="note-row">Catatan / kontak<input id="note" maxlength="95" value="<%= contact ? 'CS ' + contact : 'Simpan kode ini selama masa aktif.' %>"></label>
   <div class="checks">
     <label><input type="checkbox" id="price" checked>Harga</label>
     <label><input type="checkbox" id="duration" checked>Durasi</label>
@@ -40,7 +47,7 @@
     <% } %>
     <p>PNG, JPEG atau WebP hingga 2 MB per gambar. Mode hemat tinta dan termal menyembunyikan latar.</p>
   </details>
-  <details>
+  <details id="ordering">
     <summary>Atur urutan elemen</summary>
     <p>Seret baris atau gunakan panah untuk mengubah susunan kartu.</p>
     <div id="blocks"></div>
@@ -69,7 +76,7 @@
     </label>
   <% } %>
   <div id="message" role="status"></div>
-  <div id="sheet" data-mode="a4" data-theme="fort">
+  <div id="sheet" data-price="<%= Number(batch.price || 0) %>" data-validity="<%= batch.validity || batch.timelimit || '' %>" data-mode="a4" data-theme="fort">
     <template id="ticket-templates">
     <% for (const v of vouchers) { %>
     <article class="ticket" data-used="<%= v.used_at ? 1 : 0 %>">
@@ -84,6 +91,22 @@
         <canvas class="qr" hidden></canvas>
       </div>
       <div class="line foot"><% if (!batch.id) { %><b>CONTOH · </b><% } %><span class="note"></span></div>
+      <div class="mini">
+        <div class="mini-head"><div><img hidden class="mini-logo" alt=""><b class="mini-name"></b></div>
+          <strong class="mini-price"><sup>Rp</sup> <%= Number(batch.price || 0).toLocaleString('id-ID') %></strong>
+        </div>
+        <div class="mini-main">
+          <div class="mini-left">
+            <b class="mini-label"><%= v.password === v.code ? 'KODE VOUCHER' : 'USER / PASS' %></b>
+            <div class="mini-credentials"><%= v.code %><%= v.password === v.code ? '' : ' / '+v.password %></div>
+            <div class="mini-meta">Wi-Fi: <b></b><strong></strong></div>
+          </div>
+          <div class="mini-side">
+            <div class="mini-limits"><div class="mini-time">MASA AKTIF<b></b></div><b class="mini-quota"></b></div>
+          </div>
+        </div>
+        <div class="mini-footer"><%= batch.id ? '' : 'CONTOH · ' %>Terimakasih Telah Menggunakan Layanan Kami <span></span></div>
+      </div>
     </article>
     <% } %>
     </template>

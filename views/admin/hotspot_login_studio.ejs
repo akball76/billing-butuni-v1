@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Login Page Hotspot · <%= company %></title>
+<link rel="stylesheet" href="/css/voucher-studio.css">
+<style>
+aside{padding:20px}textarea{font:13px system-ui;width:100%;padding:10px;border:1px solid #cbd6e4;border-radius:9px;resize:vertical;margin-top:5px}
+#preview{text-align:center}iframe{display:block;background:#0a203d;border:6px solid #16263b;border-radius:26px;margin:12px auto;width:390px;max-width:100%;height:720px}
+#preview.wide iframe{width:100%;border-radius:12px;height:620px}
+button[aria-pressed=true]{background:#15447d;color:white}
+#message{max-width:390px;margin:8px auto}
+@media(max-width:700px){#preview{max-height:none;overflow:visible}iframe{height:480px}header{flex-wrap:wrap}}
+</style>
+<script defer src="/js/hotspot-login-studio.js"></script>
+</head>
+<body>
+<header><a href="/admin/vouchers">← Voucher Hotspot</a><button id="save">Simpan desain</button><button id="download" class="primary">Unduh login.html</button></header>
+<main>
+<aside>
+<h1>Login Page Hotspot</h1>
+<p>Sesuaikan tampilan yang dilihat pelanggan saat tersambung ke WiFi.</p>
+<form id="options">
+<label>Nama WiFi<input id="brand" required maxlength="48" value="<%= company %>"></label>
+<label>Judul<input id="title" required maxlength="70" value="Selamat datang"></label>
+<label>Petunjuk<textarea id="intro" rows="2" maxlength="180">Gunakan voucher atau akun Anda untuk terhubung ke internet.</textarea></label>
+<div class="pair">
+<label>Warna aksen<input id="accent" type="color" value="#54e2cb"></label>
+<label>Tampilan<select id="mode"><option value="dark">Malam</option><option value="light">Terang</option></select></label>
+</div>
+<label>Cara masuk<select id="method"><option value="both">Voucher dan Member</option><option value="voucher">Voucher saja</option><option value="member">Member saja</option></select></label>
+<label>Teks tombol<input id="cta" required maxlength="32" value="Hubungkan"></label>
+<label>Informasi paket<textarea id="plans" rows="3" maxlength="320" placeholder="Satu paket per baris, misalnya 3 jam • Rp5.000"></textarea></label>
+<label>Kontak bantuan<input id="contact" maxlength="85" placeholder="WhatsApp layanan" value="<%= contact %>"></label>
+<details><summary>Logo dan latar belakang</summary>
+<p>PNG, JPEG atau WebP hingga 2 MB. Gambar disematkan ke file HTML.</p>
+<label>Logo<input id="logo" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<button type="button" id="clear-logo">Hapus logo</button>
+<label>Latar belakang<input id="back" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<button type="button" id="clear-back">Hapus latar</button>
+</details>
+</form>
+<details><summary>Pemasangan di MikroTik</summary>
+<p>Cadangkan folder Hotspot aktif. Uji login.html di salinan folder tersebut dan pertahankan md5.js bawaan untuk CHAP. Gunakan HTTPS dengan sertifikat valid. Uji satu perangkat sebelum mengaktifkan halaman untuk pelanggan.</p>
+</details>
+<button id="reset">Kembalikan desain awal</button>
+</aside>
+<section id="preview">
+<div class="caption"><strong>Pratinjau</strong><div><button id="mobile" aria-pressed="true">Ponsel</button> <button id="desktop" aria-pressed="false">Desktop</button></div></div>
+<div id="message" role="status"></div>
+<iframe title="Pratinjau halaman WiFi" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+<p>Simulasi tanpa koneksi router. Gunakan data contoh. Desain tersimpan hanya di browser ini.</p>
+</section>
+</main>
+</body>
+</html>

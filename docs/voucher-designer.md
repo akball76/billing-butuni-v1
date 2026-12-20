@@ -4,7 +4,7 @@
 
 Buka **Voucher Hotspot → Voucher Designer** atau kunjungi /admin/vouchers/designer setelah masuk. Dua kartu contoh memperlihatkan mode satu kode serta mode username dan password. Kode contoh tidak didaftarkan ke router. Desain juga bisa dibuat sebelum MikroTik terhubung.
 
-1. Pilih A4 (1–3 kolom), termal 58 mm atau termal 80 mm. Pada layar sempit pratinjau A4 menampilkan satu kolom agar terbaca. Periksa jumlah kolom yang sebenarnya di dialog cetak.
+1. Pilih F4 (kode warna), A4 (1–3 kolom), termal 58 mm atau termal 80 mm. Pada layar sempit pratinjau A4 menampilkan satu kolom agar terbaca. Periksa jumlah kolom yang sebenarnya di dialog cetak.
 2. Pilih gaya Keraton, Garis atau Hemat tinta. Atur nama WiFi, warna, kontak, harga dan durasi. Nilai harga dan durasi mengikuti data batch. Editor hanya mengubah tampilan.
 3. Tambahkan logo dan latar PNG, JPEG atau WebP hingga 2 MB per gambar. Gambar diproses di browser. Mode termal dan hemat tinta menyembunyikan latar.
 4. Buka **Atur urutan elemen** dan seret baris atau gunakan panah untuk mengurutkan empat bagian kartu.
@@ -31,3 +31,25 @@ Siapa pun yang memperoleh QR atau PDF dapat membaca kode. URL bisa tersimpan dal
 Buka **Transaksi Online**, pilih tanggal awal dan akhir, filter router, status atau pencarian, lalu klik **CSV penjualan lunas**. Periode mencakup kedua tanggal, mengikuti paid_at atau created_at jika waktu bayar kosong. Statistik mengikuti filter. CSV mencakup seluruh halaman untuk pesanan paid dan fulfilled, dikelompokkan per tanggal, router dan profil. Nilai penjualan adalah harga paket sebelum biaya lain. Memilih hanya pending atau expired menghasilkan CSV dengan judul kolom saja.
 
 Penjualan tunai voucher cetak dan transaksi agen di luar tabel pesanan online tidak masuk laporan ini. Jangan memakai jumlah cetak atau jumlah login sebagai pengganti bukti pembayaran.
+
+## Kartu kode warna F4
+
+Buka **Voucher Hotspot → Voucher Designer** untuk contoh, atau pilih **Desain & cetak** pada baris batch. Pilih **F4 · Kode warna**. Desain sebelumnya yang sudah disimpan tetap dapat digunakan. Untuk menjadikan F4 pilihan berikutnya, klik Simpan desain. Tidak perlu menempel PHP ke editor.
+
+![Contoh dua jenis kartu F4 dengan data simulasi](tampilan/voucher-f4.png)
+
+- Gunakan ukuran khusus 215 × 330 mm, margin 4 mm, skala 100% dan aktifkan grafik latar. Matikan header dan footer browser. Target 5 kolom × 10 baris per halaman. Uji satu halaman karena area cetak tiap printer berbeda.
+- Kartu berukuran 152 × 116 piksel CSS, menampilkan logo atau nama, nominal, kode tunggal atau username dan password, WiFi, DNS, masa aktif, kuota opsional dan nomor WhatsApp. Warna mengikuti harga Rp1.000, 2.000, 3.000, 5.000, 10.000, 15.000, 20.000, 30.000, 50.000 dan 60.000. Harga lainnya memakai biru.
+- Aturan durasi menampilkan satuan terbesar. Contoh 24h5m menjadi 24 JAM, 1w2d menjadi 9 HARI. Kuota dan DNS adalah keterangan cetak. Batas data tetap harus sesuai pengaturan router.
+- QR berukuran 40 piksel CSS. Pilih QR login MikroTik, isi URL HTTPS tepercaya dan centang persetujuan. Jika hasil sulit dipindai, gunakan A4 untuk QR lebih besar. Cek kode panjang dengan tombol Cetak / PDF. Gunakan A4 bila isian melampaui ukuran kartu.
+
+## Login Page Hotspot
+
+Buka **Voucher Hotspot → Login Page Hotspot** di /admin/vouchers/hotspot-login. Pilih Voucher (kode sama dengan password), Member (username dan password berbeda) atau keduanya. Edit petunjuk, nama, warna, mode terang atau malam, kontak, paket, logo dan gambar latar. Daftar paket adalah teks informasi. Desain ini tidak mengubah tarif, profil Hotspot ataupun halaman login billing.
+
+![Editor halaman login](tampilan/login-hotspot.png)
+
+1. Gunakan data simulasi di pratinjau. Simpan desain di browser, lalu unduh login.html. Logo dan latar disematkan ke file. Pastikan ruang penyimpanan router mencukupi.
+2. Di WinBox periksa **IP → Hotspot → Server Profiles** dan catat profil serta HTML Directory yang aktif. Unduh salinan lengkap folder tersebut lewat Files. Buat folder uji berisi salinan semua file bawaan. Ganti hanya login.html pada salinan. Pertahankan md5.js bawaan untuk HTTP-CHAP. Pertahankan juga halaman status dan logout.
+3. Pakai profil dan SSID uji yang mengarah ke folder salinan. Pastikan domain hotspot, HTTPS dan sertifikatnya valid. Gunakan satu kode uji dan satu akun member untuk memeriksa login, penolakan password salah, pengalihan, status, dan logout. Halaman yang dibuka langsung dari laptop belum diproses RouterOS.
+4. Jika berhasil, terapkan folder baru pada profil tujuan. Bila bermasalah, kembalikan HTML Directory ke folder lama. Aplikasi tidak mengunggah file atau mengubah router otomatis.
