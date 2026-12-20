@@ -53,3 +53,15 @@ Buka **Voucher Hotspot → Login Page Hotspot** di /admin/vouchers/hotspot-login
 2. Di WinBox periksa **IP → Hotspot → Server Profiles** dan catat profil serta HTML Directory yang aktif. Unduh salinan lengkap folder tersebut lewat Files. Buat folder uji berisi salinan semua file bawaan. Ganti hanya login.html pada salinan. Pertahankan md5.js bawaan untuk HTTP-CHAP. Pertahankan juga halaman status dan logout.
 3. Pakai profil dan SSID uji yang mengarah ke folder salinan. Pastikan domain hotspot, HTTPS dan sertifikatnya valid. Gunakan satu kode uji dan satu akun member untuk memeriksa login, penolakan password salah, pengalihan, status, dan logout. Halaman yang dibuka langsung dari laptop belum diproses RouterOS.
 4. Jika berhasil, terapkan folder baru pada profil tujuan. Bila bermasalah, kembalikan HTML Directory ke folder lama. Aplikasi tidak mengunggah file atau mengubah router otomatis.
+
+## Pesan dan warna voucher
+
+1. Buka **Desain & cetak** pada batch yang diinginkan. Pilih **F4 · Kode warna** lalu ubah **Pesan di bawah voucher**. Kosongkan pesan bila hanya ingin menampilkan nomor WhatsApp. Kosongkan keduanya untuk menghilangkan seluruh teks bagian bawah pada voucher asli. Kartu contoh tetap ditandai CONTOH.
+2. Buka **Warna per profil atau harga**. Pilih Profil untuk mencocokkan nama paket atau Harga untuk mencocokkan nominal rupiah tanpa tanda pemisah. Isian awal mengikuti batch yang dibuka. Pilih warna dan tekan **Terapkan warna**. Klik nama aturan untuk mengeditnya atau Hapus untuk kembali ke warna sebelumnya.
+3. Klik **Simpan desain**. Aturan berlaku di browser dan alamat billing yang sama, termasuk batch lain dengan profil atau harga yang cocok. Nama profil tidak membedakan huruf besar dan kecil. Aturan profil mengalahkan aturan harga. Misalnya jika semua voucher 5000 berwarna hijau dan profil Malam berwarna ungu, voucher Malam seharga 5000 tetap ungu. Tanpa aturan, F4 mengikuti palet bawaan dan A4 mengikuti warna utama. Mode hemat tinta dan termal tetap monokrom.
+
+## Perataan dan banner login hotspot
+
+Di **Login Page Hotspot**, atur **Perataan teks** ke kiri, tengah atau kanan. Buka **Banner iklan geser** dan tambahkan hingga lima gambar PNG, JPEG atau WebP, masing-masing maksimal 2 MB. Rasio yang disarankan 3:1, misalnya 900 × 300 piksel. Atur deskripsi, urutan dan posisi banner sebelum judul atau setelah tombol masuk.
+
+Satu gambar ditampilkan tanpa tombol. Untuk beberapa gambar, pelanggan dapat menggeser dengan jari atau menekan tombol panah. Banner dimuat dari file login.html sehingga tidak memerlukan akses internet sebelum login. Klik **Simpan desain**, lalu **Unduh login.html** dan pasang ulang di folder uji router. Periksa ukuran file hasil ekspor dan ruang penyimpanan router.

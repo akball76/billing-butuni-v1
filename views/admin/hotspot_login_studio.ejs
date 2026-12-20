@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Login Page Hotspot · <%= company %></title>
-<link rel="stylesheet" href="/css/voucher-studio.css">
+<link rel="stylesheet" href="/css/voucher-studio.css?v=f4-2">
 <style>
 aside{padding:20px}textarea{font:13px system-ui;width:100%;padding:10px;border:1px solid #cbd6e4;border-radius:9px;resize:vertical;margin-top:5px}
 #preview{text-align:center}iframe{display:block;background:#0a203d;border:6px solid #16263b;border-radius:26px;margin:12px auto;width:390px;max-width:100%;height:720px}
@@ -12,8 +12,14 @@ aside{padding:20px}textarea{font:13px system-ui;width:100%;padding:10px;border:1
 button[aria-pressed=true]{background:#15447d;color:white}
 #message{max-width:390px;margin:8px auto}
 @media(max-width:700px){#preview{max-height:none;overflow:visible}iframe{height:480px}header{flex-wrap:wrap}}
+#slides li{list-style:none;display:grid;grid-template-columns:62px 1fr;gap:8px;align-items:center;border:1px solid #dce5ef;border-radius:12px;margin-top:9px;padding:7px}
+#slides{padding:0}#slides img{width:62px;height:46px;object-fit:contain;border-radius:5px;background:#edf2f8}
+#slides input{grid-column:1/-1;margin:0}
+#slides button{padding:5px 9px;margin:1px}
+#slides button:last-child{color:#a72c45}
+#ads summary{color:#15447d}
 </style>
-<script defer src="/js/hotspot-login-studio.js"></script>
+<script defer src="/js/hotspot-login-studio.js?v=2"></script>
 </head>
 <body>
 <header><a href="/admin/vouchers">← Voucher Hotspot</a><button id="save">Simpan desain</button><button id="download" class="primary">Unduh login.html</button></header>
@@ -29,6 +35,14 @@ button[aria-pressed=true]{background:#15447d;color:white}
 <label>Warna aksen<input id="accent" type="color" value="#54e2cb"></label>
 <label>Tampilan<select id="mode"><option value="dark">Malam</option><option value="light">Terang</option></select></label>
 </div>
+<label>Perataan teks<select id="align"><option value="left">Rata kiri</option><option value="center">Rata tengah</option><option value="right">Rata kanan</option></select></label>
+<details id="ads">
+<summary>Banner iklan geser</summary>
+<label>Tambah gambar<input id="banners" type="file" accept="image/png,image/jpeg,image/webp" multiple></label>
+<p>Maksimal 5 gambar, masing-masing 2 MB. Gunakan rasio 3:1. Geser pada ponsel atau gunakan tombol panah di pratinjau.</p>
+<ol id="slides"></ol>
+<label>Posisi<select id="position"><option value="top">Di atas judul</option><option value="bottom">Di bawah tombol masuk</option></select></label>
+</details>
 <label>Cara masuk<select id="method"><option value="both">Voucher dan Member</option><option value="voucher">Voucher saja</option><option value="member">Member saja</option></select></label>
 <label>Teks tombol<input id="cta" required maxlength="32" value="Hubungkan"></label>
 <label>Informasi paket<textarea id="plans" rows="3" maxlength="320" placeholder="Satu paket per baris, misalnya 3 jam • Rp5.000"></textarea></label>

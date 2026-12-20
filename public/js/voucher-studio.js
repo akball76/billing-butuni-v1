@@ -5,9 +5,10 @@
   const templates = [...$('ticket-templates').content.querySelectorAll('.ticket')];
   let tickets = [];
   const key = 'butuni.voucher.studio.v1';
-  const fields = ['dns','quota','wa','brand','note','color','theme','paper','cols','price','duration'];
+  const fields = ['thanks','dns','quota','wa','brand','note','color','theme','paper','cols','price','duration'];
   const labels = { heading:'Nama & harga',package:'Profil & durasi',access:'Kode akses',foot:'Catatan' };
   const assets = {logo:'',back:''};
+  let rules = [];
   const pending = new Set();
   let order = Object.keys(labels);
   let drag;
@@ -17,6 +18,8 @@
   try {
     const saved = JSON.parse(localStorage.getItem(key));
     if (saved) {
+      if (Array.isArray(saved.rules)) rules = saved.rules.filter(r =>
+        ['profile','price'].includes(r?.by) && typeof r.match === 'string' && /^#[a-f0-9]{6}$/i.test(r.color));
       for (const id of fields) {
         const el = $(id);
         const value = saved[id];
@@ -73,6 +76,60 @@
     const h = text.match(/(\d+)h/i), m = text.match(/(\d+)m/i);
     return h ? h[1]+' JAM' : m ? m[1]+' MENIT' : '';
   }
+  const normalize = text => text.trim().toLowerCase();
+  function matchingRule(list, profile, price) {
+    return list.find(r => r.by === 'profile' && normalize(r.match) === normalize(profile))
+      || list.find(r => r.by === 'price' && r.match === price);
+  }
+  function configureRule() {
+    const by = $('by').value;
+    const current = sheet.dataset[by];
+    $('match-label').textContent = by === 'price' ? 'Harga tanpa pemisah' : 'Nama profil';
+    $('match').inputMode = by === 'price' ? 'numeric' : 'text';
+    $('match').value = current;
+    const options = new Set([current,...rules.filter(r=>r.by===by).map(r=>r.match)]);
+    if (by === 'price') Object.keys(priceColors).forEach(value=>options.add(value));
+    $('matches').replaceChildren(...Array.from(options, value => new Option(value,value)));
+    $('tint').value = rules.find(r=>r.by===by && normalize(r.match)===normalize(current))?.color
+      || priceColors[sheet.dataset.price]?.[0] || '#0284c7';
+  }
+  function listRules() {
+    $('rules').replaceChildren();
+    rules.forEach((rule,index) => {
+      const row = document.createElement('div');
+      const edit = document.createElement('button');
+      edit.textContent = rule.by==='price' ? 'Rp '+Number(rule.match).toLocaleString('id-ID') : rule.match;
+      edit.style.borderLeft = '12px solid '+rule.color;
+      edit.title = 'Edit warna';
+      edit.onclick = () => {
+        $('by').value = rule.by;
+        configureRule();
+        $('match').value = rule.match;
+        $('tint').value = rule.color;
+      };
+      const remove = document.createElement('button');
+      remove.textContent = 'Hapus';
+      remove.onclick = () => { rules.splice(index,1); listRules(); configureRule(); design(); message('Klik Simpan desain untuk menyimpan perubahan.'); };
+      row.append(edit,remove);
+      $('rules').append(row);
+    });
+  }
+  $('by').onchange = configureRule;
+  $('apply-rule').onclick = () => {
+    const by = $('by').value;
+    let match = $('match').value.trim();
+    if (!match || (by==='price' && !/^\d{1,12}$/.test(match))) {
+      message('Isi nama profil atau harga dalam angka tanpa titik.'); $('match').focus(); return;
+    }
+    if (by==='price') match = String(Number(match));
+    rules = rules.filter(r=>r.by!==by || normalize(r.match)!==normalize(match));
+    rules.push({by,match,color:$('tint').value});
+    listRules(); design();
+    message('Warna diterapkan pada batch yang cocok. Klik Simpan desain untuk menyimpan.');
+  };
+  configureRule();
+  listRules();
+
   function compactCard(t,compact) {
     const canvas = t.querySelector('canvas');
     const parent = t.querySelector(compact ? '.mini-side' : '.access');
@@ -92,7 +149,7 @@
     t.querySelector('.mini-time b').textContent = time || '';
     t.querySelector('.mini-quota').textContent = $('quota').value;
     t.querySelector('.mini-limits').hidden = !time && !$('quota').value;
-    t.querySelector('.mini-footer span').textContent = $('wa').value;
+    t.querySelector('.mini-footer span').textContent = [$('thanks').value.trim(),$('wa').value.trim()].filter(Boolean).join(' · ');
     const code = t.querySelector('.mini-credentials');
     code.style.fontSize = (code.textContent.length > 26 ? 8 : code.textContent.length > 12 ? 10 : 12)+'px';
   }
@@ -104,7 +161,11 @@
     for (const id of ['style-row','note-row','ordering']) $(id).hidden = compact;
     $('back').parentElement.hidden = compact;
     $('clear-back').hidden = compact;
-    const colors = priceColors[sheet.dataset.price] || priceColors[1000];
+    const rule = matchingRule(rules,sheet.dataset.profile,sheet.dataset.price);
+    const colors = rule ? [rule.color,rule.color+'25'] : priceColors[sheet.dataset.price] || priceColors[1000];
+    $('palette').hidden = !compact && (paper !== 'a4' || $('theme').value === 'mono');
+    $('context-color').textContent = sheet.dataset.profile+' · Rp '+Number(sheet.dataset.price).toLocaleString('id-ID')
+      +' · '+(rule ? 'Warna '+(rule.by==='profile'?'profil':'harga') : 'Warna bawaan');
     sheet.style.setProperty('--accent',colors[0]);
     sheet.style.setProperty('--soft',colors[1]);
     sheet.dataset.mode = paper;
@@ -112,7 +173,7 @@
     $('cols').disabled = paper !== 'a4';
     sheet.style.setProperty('--roll',paper === 'a4' ? '210mm' : paper+'mm');
     sheet.style.setProperty('--cols',$('cols').value);
-    const hex = $('color').value;
+    const hex = rule?.color || $('color').value;
     const [r,g,b] = hex.slice(1).match(/../g).map(c => {
       const n = parseInt(c,16)/255;
       return n <= .04045 ? n/12.92 : ((n+.055)/1.055)**2.4;
@@ -121,6 +182,7 @@
     sheet.style.setProperty('--ink',hex);
     sheet.style.setProperty('--contrast',light ? '#07111d':'#fff');
     sheet.style.setProperty('--code',light ? '#102641':hex);
+    sheet.style.setProperty('--dns-ink',rule && light ? '#102641' : colors[0]);
     sheet.style.setProperty('--image',assets.back ? 'url("'+assets.back+'")':'none');
     let count = 0;
     for (const t of tickets) {
@@ -196,7 +258,7 @@
     if (pending.size) return message('Tunggu proses gambar selesai.');
     const prefs = Object.fromEntries(fields.map(id => [id,$(id)[prop($(id))]]));
     try {
-      localStorage.setItem(key,JSON.stringify({...prefs,...assets,order}));
+      localStorage.setItem(key,JSON.stringify({...prefs,...assets,order,rules}));
       message('Desain tersimpan di browser ini.');
     } catch { message('Gagal menyimpan. Periksa ruang penyimpanan atau gunakan gambar lebih kecil.'); }
   };

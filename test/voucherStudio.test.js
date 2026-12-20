@@ -51,7 +51,7 @@ test('QR payload preserves special characters and refuses non-HTTPS destinations
 
 test('F4 follows the uploaded price palette and largest time unit',()=>{
   const source=fs.readFileSync(path.join(__dirname,'../public/js/voucher-studio.js'),'utf8');
-  const {priceColors,activeTime}=vm.runInNewContext(source.slice(source.indexOf('const priceColors'),source.indexOf('function compactCard'))+';({priceColors,activeTime})');
+  const {priceColors,activeTime}=vm.runInNewContext(source.slice(source.indexOf('const priceColors'),source.indexOf('function configureRule'))+';({priceColors,activeTime})');
   assert.equal(Object.keys(priceColors).length,10);
   assert.equal(priceColors[3000][0],'#0D9488');
   assert.equal(priceColors[60000][1],'#FEF3C7');
@@ -82,4 +82,30 @@ test('Custom text stays inert in HTML and RouterOS templates',()=>{
   assert.doesNotMatch(html,/<script>alert|http:\/\/invalid/);
   assert.match(html,/&lt;script&gt;alert\(1\)&lt;\/script&gt;&#36;\(if error\)/);
   assert.equal(html.match(/\$\(if error\)/g).length,1);
+});
+
+test('Profile colour takes priority over a matching price and ignores case',()=>{
+  const source=fs.readFileSync(path.join(__dirname,'../public/js/voucher-studio.js'),'utf8');
+  const match=vm.runInNewContext(source.slice(source.indexOf('const normalize ='),source.indexOf('function configureRule'))+';matchingRule');
+  const price={by:'price',match:'5000',color:'#fc6a20'};
+  const profile={by:'profile',match:'Sore',color:'#3210ff'};
+  assert.equal(match([price,profile],' sore ','5000'),profile);
+  assert.equal(match([price,profile],'Pagi','5000'),price);
+  assert.equal(match([price,profile],'Pagi','1000'),undefined);
+});
+
+test('Hotspot banners are embedded, escaped and available in preview and RouterOS export',()=>{
+  const src='data:image/webp;base64,YWJj';
+  const data={...model,align:'center',position:'bottom',banners:[{src,alt:'<script>$(error)'},{src,alt:'Promo'},{src:'https://example.org/not-allowed'}]};
+  for(const preview of [false,true]){
+    const html=loginPage(data,preview);
+    assert.match(html,/text-align:center/);
+    assert.match(html,/scroll-snap-type:x mandatory/);
+    assert.match(html,/1 \/ 2/);
+    assert.match(html,/&lt;script&gt;&#36;\(error\)/);
+    assert.doesNotMatch(html,/not-allowed/);
+    assert.ok(html.indexOf('class="promo"')>html.indexOf('</form>'));
+    assert.doesNotMatch(loginPage({...model,banners:[{src}]},preview),/id="next"/);
+    assert.doesNotMatch(loginPage(model,preview),/class="promo"/);
+  }
 });
