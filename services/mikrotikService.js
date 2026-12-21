@@ -985,16 +985,16 @@ async function deletePppoeProfile(id, routerId = null) {
 }
 
 // Hotspot Profiles CRUD (User Profiles)
-async function getHotspotUserProfiles(routerId = null) {
+async function getHotspotUserProfiles(routerId = null, fresh = false) {
   const ck = cacheKey(routerId, 'hotspotUserProfiles');
   const cached = getCachedList(ck, 15000);
-  if (cached) return cached;
+  if (!fresh && cached) return cached;
   let conn = null;
   try {
     conn = await getConnection(routerId);
     const start = Date.now();
     // Gunakan client.menu().get() karena dengan routeros-client sudah stabil dan tidak hang
-    const rows = await conn.client.menu('/ip/hotspot/user/profile').get();
+    const rows = await withTimeout(conn.client.menu('/ip/hotspot/user/profile').get(), 15000, 'hotspot profiles');
     const ms = Date.now() - start;
     if (ms > 1200) logger.warn(`[MikroTik] Slow /ip/hotspot/user/profile.get (${ms}ms)`);
     setCachedList(ck, rows);

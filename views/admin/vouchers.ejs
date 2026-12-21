@@ -70,6 +70,7 @@
       <div class="card-bd">
         <div class="kv">
           <div class="fg">
+            <button type="button" id="refreshProfiles" class="btn btn-g btn-sm" onclick="loadProfiles()">Muat ulang profil</button>
             <label class="fl"><%= t('admin.vouchers.create.profile', 'Hotspot User Profile') %></label>
             <select class="fc" id="profileName" onchange="onProfileChanged()">
               <option value=""><%= t('common.loading_short', 'Memuat...') %></option>
@@ -78,11 +79,15 @@
           </div>
           <div class="fg w160">
             <label class="fl"><%= t('admin.vouchers.create.qty', 'Jumlah') %></label>
-            <input class="fc" id="qty" type="number" min="1" max="5000" value="50">
+            <input class="fc" id="qty" type="number" min="1" max="5000" value="1">
           </div>
           <div class="fg w160">
             <label class="fl"><%= t('admin.vouchers.create.price', 'Harga (Rp)') %></label>
-            <input class="fc" id="price" type="number" min="0" step="1000" placeholder="Opsional">
+            <input class="fc" id="price" type="number" min="0" step="1" placeholder="Contoh 5000">
+          </div>
+          <div class="fg w160">
+            <label class="fl" for="validity">Batas pemakaian</label>
+            <input class="fc" id="validity" placeholder="30m, 3h atau 1d" maxlength="30">
           </div>
           <div class="fg w160">
             <label class="fl"><%= t('admin.vouchers.create.mode', 'Mode') %></label>
@@ -108,9 +113,10 @@
             <input class="fc" id="prefix" placeholder="Opsional">
           </div>
           <div class="fg w120" style="flex:0 0 auto;min-width:0">
-            <button class="btn btn-p" onclick="createBatch()" id="btnCreate"><i class="bi bi-magic"></i> <%= t('admin.vouchers.create.create_btn', 'Buat') %></button>
+            <button class="btn btn-p" onclick="createBatch()" id="btnCreate" disabled><i class="bi bi-magic"></i> <%= t('admin.vouchers.create.create_btn', 'Buat') %></button>
           </div>
         </div>
+        <div id="batchNotice" role="status" style="margin-top:10px"></div>
         <div class="hint" style="margin-top:10px" id="modeHint">
           <%= t('admin.vouchers.create.hint_default', 'Durasi diambil dari metadata profile. Harga bisa diisi manual (kalau kosong akan pakai dari profile).') %>
         </div>
@@ -324,73 +330,44 @@
     window.location.href = '/admin/set-active-router?router_id=' + (rId || 'all');
   }
 
-  function parseMikhmonOnLogin(script) {
-    if (!script) return null;
-    const s = String(script).trim();
-    
-    // Cari pattern :put (",rem, ... , ... , ...
-    const putMatch = s.match(/:\s*put\s*\(\s*[",]rem[",]?\s*,\s*([^,]+)\s*,\s*([^,]+)\s*,\s*([^,]+)/i);
-    if (putMatch) {
-      const cost = String(putMatch[1] || '').trim();
-      const validity = String(putMatch[2] || '').trim();
-      const priceStr = String(putMatch[3] || '').trim();
-      const price = Number(priceStr.replace(/[^\d]/g, '')) || 0;
-      
-      if (validity && price > 0) {
-        return { validity, price, cost: Number(cost.replace(/[^\d]/g, '')) || 0 };
-      }
-    }
-    
-    // Fallback: split by comma
-    const parts = s.split(',').map(p => String(p).trim());
-    let remIdx = -1;
-    for (let i = 0; i < parts.length; i++) {
-      if (parts[i].includes('rem')) {
-        remIdx = i;
-        break;
-      }
-    }
-    
-    if (remIdx >= 0 && remIdx + 3 < parts.length) {
-      const cost = String(parts[remIdx + 1] || '').trim();
-      const validity = String(parts[remIdx + 2] || '').trim();
-      const priceStr = String(parts[remIdx + 3] || '').trim();
-      const price = Number(priceStr.replace(/[^\d]/g, '')) || 0;
-      
-      if (validity && price > 0) {
-        return { validity, price, cost: Number(cost.replace(/[^\d]/g, '')) || 0 };
-      }
-    }
-    
-    return null;
-  }
-
   let profilesCache = [];
-
+  let targetRouter = null;
+  let creating = false;
+  let lastBatchId;
+  function escapeBatchText(value) {
+    const el = document.createElement('span');
+    el.textContent = value;
+    return el.innerHTML;
+  }
   async function loadProfiles() {
-    const routerId = getRouterId();
-    const url = routerId ? `/admin/api/mikrotik/hotspot-user-profiles?routerId=${routerId}` : `/admin/api/mikrotik/hotspot-user-profiles`;
-    const res = await fetch(url);
-    const data = await res.json();
-    profilesCache = Array.isArray(data) ? data : [];
-
-    const filtered = profilesCache
-      .map(p => ({ raw: p, meta: parseMikhmonOnLogin(p.onLogin || p['on-login']) }))
-      .filter(x => x.meta && x.meta.validity);
-
     const sel = document.getElementById('profileName');
-    sel.innerHTML = '';
-    if (filtered.length === 0) {
-      sel.innerHTML = '<option value="">Tidak ada profile dengan harga/durasi (Mikhmon)</option>';
-      document.getElementById('profileHint').innerText = '';
-      return;
-    }
-    sel.insertAdjacentHTML('beforeend', '<option value="">-- Pilih Profile --</option>');
-    for (const x of filtered) {
-      const label = `${x.raw.name} (Rp ${Number(x.meta.price || 0).toLocaleString('id-ID')} • ${x.meta.validity})`;
-      sel.insertAdjacentHTML('beforeend', `<option value="${x.raw.name}">${label}</option>`);
-    }
-    document.getElementById('profileHint').innerText = '';
+    const hint = document.getElementById('profileHint');
+    const reload = document.getElementById('refreshProfiles');
+    const routerId = getRouterId();
+    const old = sel.value;
+    reload.disabled = sel.disabled = true;
+    profilesCache = [];
+    sel.replaceChildren(new Option('Memuat profil…',''));
+    onProfileChanged();
+    try {
+      const res = await fetch('/admin/api/vouchers/profiles?routerId='+routerId,{cache:'no-store'});
+      const data = await res.json();
+      if (!res.ok || !Array.isArray(data.profiles)) throw new Error(data.error || 'Gagal membaca profil');
+      targetRouter = data.routerId;
+      profilesCache = data.profiles;
+      sel.replaceChildren(new Option(profilesCache.length ? 'Pilih profil hotspot' : 'Profil kosong',''));
+      for (const p of profilesCache) {
+        const detail = p.validity ? ' · Rp '+Number(p.price).toLocaleString('id-ID')+' · '+p.validity : ' · Manual';
+        sel.add(new Option(p.name+detail,p.name));
+      }
+      sel.disabled = !profilesCache.length;
+      if (profilesCache.some(p=>p.name===old)) sel.value=old;
+      onProfileChanged();
+      if (!profilesCache.length) hint.textContent='Belum ada profil di IP → Hotspot → User Profiles pada router ini.';
+    } catch(e) {
+      sel.replaceChildren(new Option('Profil tidak terbaca',''));
+      hint.textContent=e.message+' Klik Muat ulang profil setelah koneksi pulih.';
+    } finally { reload.disabled = false; }
   }
 
   (function initPrintStyle() {
@@ -401,25 +378,18 @@
   })();
 
   function onProfileChanged() {
-    const name = document.getElementById('profileName')?.value;
-    const raw = profilesCache.find(p => p.name === name);
-    const meta = raw ? parseMikhmonOnLogin(raw.onLogin || raw['on-login']) : null;
-    if (!meta) return document.getElementById('profileHint').innerText = '';
-    document.getElementById('profileHint').innerText = `${I18N.profilePricePrefix} Rp ${Number(meta.price||0).toLocaleString('id-ID')} • ${I18N.profileDurationPrefix} ${meta.validity}`;
-    const priceEl = document.getElementById('price');
-    if (priceEl && (priceEl.value === '' || Number(priceEl.value) === 0)) {
-      priceEl.value = Number(meta.price || 0) ? String(Number(meta.price || 0)) : '';
-    }
+    const raw = profilesCache.find(p=>p.name===document.getElementById('profileName').value);
+    document.getElementById('price').value = raw?.price ?? '';
+    document.getElementById('validity').value = raw?.validity || '';
+    document.getElementById('btnCreate').disabled = !raw || creating;
+    document.getElementById('profileHint').textContent = !raw ? '' :
+      raw.source==='Manual' ? 'Profil manual. Isi harga dan batas pemakaian.' : 'Data awal dari '+raw.source+'.';
   }
 
   function onModeChanged() {
-    const mode = document.getElementById('mode')?.value;
-    const hint = document.getElementById('modeHint');
-    if (mode === 'voucher') {
-      hint.innerText = I18N.modeVoucherHint;
-    } else {
-      hint.innerText = I18N.modeMemberHint;
-    }
+    const member = document.getElementById('mode').value==='member';
+    document.getElementById('modeHint').textContent=(member ? 'Member memakai sandi terpisah. ' : 'Voucher memakai satu kode. ')+
+      'Batas pemakaian adalah total waktu online di MikroTik (limit-uptime). Contoh 3h berarti 3 jam online.';
   }
 
   async function createBatch() {
@@ -431,10 +401,13 @@
     const charset = document.getElementById('charset')?.value || 'numbers';
     const price = document.getElementById('price')?.value;
 
+    const validity = document.getElementById('validity').value.trim();
     if (!profile) return alert(I18N.chooseProfileFirst);
+    if (!price.trim() || !validity) return alert('Isi harga dan batas pemakaian. Gunakan 0 untuk harga gratis.');
     if (!qty || qty < 1) return alert(I18N.invalidQty);
 
-    const routerId = getRouterId();
+    creating=true;
+    const routerId = targetRouter;
     const url = routerId ? `/admin/api/vouchers/batches?routerId=${routerId}` : `/admin/api/vouchers/batches`;
     const btn = document.getElementById('btnCreate');
     btn.disabled = true;
@@ -443,16 +416,18 @@
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ profile, qty, codeLength, prefix, mode, charset, price })
+        body: JSON.stringify({ profile, qty, codeLength, prefix, mode, charset, price, validity })
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || I18N.createFailed);
+      lastBatchId = data.batchId;
+      document.getElementById('batchNotice').textContent='Batch #'+data.batchId+' sedang diproses. Pilih Desain & cetak setelah status ready.';
       await reloadBatches();
-      alert(`${I18N.batchCreatedPrefix} #${data.batchId} ${I18N.batchCreatedSuffix}`);
     } catch (e) {
       alert(e.message);
     } finally {
-      btn.disabled = false;
+      creating=false;
+      btn.disabled = !document.getElementById('profileName').value;
       btn.innerHTML = '<i class="bi bi-magic"></i> ' + I18N.createBtn;
     }
   }
@@ -463,10 +438,19 @@
     const res = await fetch(url);
     const batches = await res.json();
     const list = document.getElementById('batches-list');
+    clearTimeout(batchTimer);
+    if (Array.isArray(batches) && batches.some(b=>b.status==='creating')) batchTimer=setTimeout(reloadBatches,2500);
     if (!Array.isArray(batches) || batches.length === 0) {
       list.innerHTML = '<tr><td colspan="8" class="text-center text-muted">' + I18N.noBatches + '</td></tr>';
       updateStats([]);
       return;
+    }
+    const current = batches.find(b=>b.id===lastBatchId);
+    if (current) {
+      const result = current.status==='creating' ? 'Sedang dibuat di MikroTik…'
+        : current.status==='failed' ? 'Gagal. Periksa izin tulis API dan profil pengguna hotspot.'
+        : current.qty_created+' dari '+current.qty_total+' berhasil. Pilih Desain & cetak di tabel.';
+      document.getElementById('batchNotice').textContent = 'Batch #'+current.id+' · '+result;
     }
     list.innerHTML = batches.map(b => {
       const status = String(b.status || '-');
@@ -476,12 +460,13 @@
       const used = `${b.used_count || 0}/${b.vouchers_count || 0}`;
       const routerName = b.router_name || I18N.defaultRouterName;
       const selectedStyle = String(document.getElementById('print_style')?.value || 'cards');
+      const printable = (status==='ready' || status==='partial') && Number(b.qty_created)>0;
       const printHref = `/admin/vouchers/batches/${b.id}/print?style=${encodeURIComponent(selectedStyle)}&noprint=1`;
       return `
         <tr>
           <td class="mono">#${b.id}</td>
-          <td>${routerName}</td>
-          <td>${b.profile_name || '-'}</td>
+          <td>${escapeBatchText(routerName)}</td>
+          <td>${escapeBatchText(b.profile_name || '-')}</td>
           <td>${qty}</td>
           <td>${used}</td>
           <td><span class="badge ${stClass}">${status}</span></td>
@@ -489,9 +474,9 @@
           <td style="display:flex;gap:6px;flex-wrap:wrap">
             <button class="btn btn-g btn-sm" onclick="openDetail(${b.id})"><i class="bi bi-eye"></i> ${I18N.actionDetail}</button>
             <button class="btn btn-g btn-sm" onclick="syncBatch(${b.id})"><i class="bi bi-arrow-repeat"></i> ${I18N.actionSync}</button>
-            <a class="btn btn-p btn-sm" target="_blank" rel="noopener" href="/admin/vouchers/batches/${b.id}/print?style=studio"><i class="bi bi-palette"></i> Desain & cetak</a>
+            ${printable ? `<a class="btn btn-p btn-sm" target="_blank" rel="noopener" href="/admin/vouchers/batches/${b.id}/print?style=studio"><i class="bi bi-palette"></i> Desain & cetak</a>
             <a class="btn btn-g btn-sm" target="_blank" href="${printHref}"><i class="bi bi-printer"></i> ${I18N.actionPrint}</a>
-            <a class="btn btn-g btn-sm" href="/admin/vouchers/batches/${b.id}/export.csv"><i class="bi bi-filetype-csv"></i> ${I18N.actionCsv}</a>
+            <a class="btn btn-g btn-sm" href="/admin/vouchers/batches/${b.id}/export.csv"><i class="bi bi-filetype-csv"></i> ${I18N.actionCsv}</a>` : status==='creating' ? 'Sedang dibuat…' : 'Gagal. Periksa izin tulis MikroTik.'}
             <button class="btn btn-g btn-sm" onclick="deleteBatch(${b.id}, '${status}')"><i class="bi bi-trash"></i> ${I18N.actionDelete}</button>
           </td>
         </tr>
@@ -548,8 +533,8 @@
     document.getElementById('batchDetailTitle').innerText = `${I18N.detailTitlePrefix} #${data.batch.id}`;
     const meta = document.getElementById('batchDetailMeta');
     meta.innerHTML = '';
-    meta.insertAdjacentHTML('beforeend', `<span class="pill"><i class="bi bi-hdd-network"></i> <b>${data.batch.router_name || I18N.defaultRouterName}</b></span>`);
-    meta.insertAdjacentHTML('beforeend', `<span class="pill"><i class="bi bi-ticket"></i> <b>${data.batch.profile_name}</b></span>`);
+    meta.insertAdjacentHTML('beforeend', `<span class="pill"><i class="bi bi-hdd-network"></i> <b>${escapeBatchText(data.batch.router_name || I18N.defaultRouterName)}</b></span>`);
+    meta.insertAdjacentHTML('beforeend', `<span class="pill"><i class="bi bi-ticket"></i> <b>${escapeBatchText(data.batch.profile_name)}</b></span>`);
     meta.insertAdjacentHTML('beforeend', `<span class="pill"><i class="bi bi-clock"></i> <b>${data.batch.validity || '-'}</b></span>`);
     meta.insertAdjacentHTML('beforeend', `<span class="pill"><i class="bi bi-cash-coin"></i> <b>Rp ${Number(data.batch.price||0).toLocaleString('id-ID')}</b></span>`);
     meta.insertAdjacentHTML('beforeend', `<span class="pill"><i class="bi bi-collection"></i> <b>${data.batch.qty_created || 0}/${data.batch.qty_total || 0}</b></span>`);
@@ -569,11 +554,11 @@
       const stClass = st === 'used' ? 's' : (st === 'created' ? 'w' : (st === 'missing' ? 'd' : 'w'));
       return `
         <tr>
-          <td class="mono">${v.code}</td>
-          <td class="mono">${v.password}</td>
+          <td class="mono">${escapeBatchText(v.code)}</td>
+          <td class="mono">${escapeBatchText(v.password)}</td>
           <td><span class="badge ${stClass}">${st}</span></td>
           <td>${usedAt}</td>
-          <td><div class="hint">${seenAt}</div><div class="hint">${seen}</div></td>
+          <td><div class="hint">${seenAt}</div><div class="hint">${escapeBatchText(seen)}</div></td>
         </tr>
       `;
     }).join('');
@@ -618,13 +603,14 @@
     }
   }
 
+  let batchTimer;
   async function reloadAll() {
-    await loadProfiles();
-    await reloadBatches();
+    onModeChanged();
+    await Promise.all([loadProfiles(), reloadBatches()]);
   }
 
   reloadAll();
-  setInterval(() => reloadBatches(), 12000);
+  setInterval(() => { if (!document.hidden) reloadBatches(); }, 12000);
 </script>
 </body>
 </html>

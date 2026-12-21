@@ -65,3 +65,11 @@ Buka **Voucher Hotspot → Login Page Hotspot** di /admin/vouchers/hotspot-login
 Di **Login Page Hotspot**, atur **Perataan teks** ke kiri, tengah atau kanan. Buka **Banner iklan geser** dan tambahkan hingga lima gambar PNG, JPEG atau WebP, masing-masing maksimal 2 MB. Rasio yang disarankan 3:1, misalnya 900 × 300 piksel. Atur deskripsi, urutan dan posisi banner sebelum judul atau setelah tombol masuk.
 
 Satu gambar ditampilkan tanpa tombol. Untuk beberapa gambar, pelanggan dapat menggeser dengan jari atau menekan tombol panah. Banner dimuat dari file login.html sehingga tidak memerlukan akses internet sebelum login. Klik **Simpan desain**, lalu **Unduh login.html** dan pasang ulang di folder uji router. Periksa ukuran file hasil ekspor dan ruang penyimpanan router.
+
+## Generate voucher dari profil manual
+
+1. Di WinBox, pastikan nama profil muncul di IP → Hotspot → User Profiles pada router yang benar. Server Profiles dan Paket Voucher lokal saja tidak membuat User Profile di MikroTik.
+2. Buka Voucher Hotspot → Voucher (Batch), pilih router dan klik Muat ulang profil. Pilih profil hotspot. Metadata Mikhmon atau Paket Voucher aktif dengan router dan nama profil yang sama dapat mengisi harga serta batas waktu otomatis.
+3. Untuk profil manual, ketik harga rupiah tanpa pemisah dan batas pemakaian, misalnya 5000 dan 3h. Nilai 0 pada harga berarti gratis. Durasi dikirim ke limit-uptime MikroTik (total waktu online). Jika butuh kedaluwarsa kalender, periksa pengaturan profil router secara terpisah.
+4. Coba jumlah 1 dan mode Voucher untuk satu kode atau Member untuk username dan sandi berbeda. Klik Buat sekali. Tindakan ini mendaftarkan pengguna ke MikroTik dan memerlukan izin tulis.
+5. Tunggu ready, klik Desain & cetak lalu Cetak / PDF. Untuk partial hanya kode yang berhasil diteruskan ke halaman cetak. Jika failed, periksa koneksi, izin API, profil dan daftar pengguna di router sebelum mencoba lagi.

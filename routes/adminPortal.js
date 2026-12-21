@@ -60,7 +60,7 @@ const monitoringSvc = require('../services/monitoringService');
 const inventorySvc = require('../services/inventoryService');
 const auditSvc = require('../services/auditTrailService');
 const whatsappService = require('../services/whatsappService');
-const { parseMikhmonOnLogin } = require('../utils/mikhmonParser');
+const { summarizeProfiles, voucherTerms } = require('../services/voucherProfiles');
 const diagnosticsSvc = require('../services/diagnosticsService');
 const attendanceSvc = require('../services/attendanceService');
 const payrollSvc = require('../services/payrollService');
@@ -446,7 +446,7 @@ function genCode(len, charset) {
   else if (charset === 'mixed') chars = 'abcdefghjkmnpqrstuvwxyz23456789';
   let out = '';
   for (let i = 0; i < n; i++) {
-    out += chars.charAt(Math.floor(Math.random() * chars.length));
+    out += chars.charAt(crypto.randomInt(chars.length));
   }
   // Avoid starting with 0 if it's only numbers
   if (charset === 'numbers' && out[0] === '0') out = '1' + out.slice(1);
@@ -458,7 +458,7 @@ async function createVoucherBatchAsync(batchId) {
   if (!batch) return;
 
   const routerId = batch.router_id ?? null;
-  const vouchers = db.prepare('SELECT id, code, profile_name FROM vouchers WHERE batch_id = ? ORDER BY id ASC').all(batchId);
+  const vouchers = db.prepare('SELECT id, code, password, comment, profile_name FROM vouchers WHERE batch_id = ? ORDER BY id ASC').all(batchId);
 
   const updateVoucher = db.prepare('UPDATE vouchers SET code=?, password=?, comment=?, status=?, created_at=created_at WHERE id=?');
   const markVoucherCreated = db.prepare('UPDATE vouchers SET status=? WHERE id=?');
@@ -475,7 +475,7 @@ async function createVoucherBatchAsync(batchId) {
     
     let passCode = userCode;
     if (batch.mode === 'member') {
-      passCode = genCode(coreLen, batch.charset || 'numbers');
+      do { passCode = genCode(coreLen, batch.charset || 'numbers'); } while (passCode === userCode);
     }
     
     return { userCode, passCode };
@@ -489,10 +489,11 @@ async function createVoucherBatchAsync(batchId) {
       const current = vouchers[idx++];
       let generated = { userCode: current.code, passCode: current.password || current.code };
       let attempt = 0;
+      let created = false;
       while (attempt < 10) {
         attempt++;
 
-        if (existsCode.get(routerId, generated.userCode) && generated.userCode !== current.code) {
+        if (generated.userCode !== current.code && existsCode.get(routerId, generated.userCode)) {
           generated = makeUniqueCode();
           continue;
         }
@@ -516,20 +517,18 @@ async function createVoucherBatchAsync(batchId) {
             markVoucherCreated.run('created', current.id);
           }
           incCreated.run(batchId);
+          created = true;
           break;
         } catch (e) {
-          const msg = String(e?.message || e || '');
-          const isDup = msg.toLowerCase().includes('already') || msg.toLowerCase().includes('exist') || msg.toLowerCase().includes('duplicate');
-          if (isDup) {
+          const msg = String(e?.message || '');
+          if (attempt < 10 && /already|duplicate/i.test(msg)) {
             generated = makeUniqueCode();
             continue;
           }
-          markVoucherCreated.run('failed', current.id);
-          incFailed.run(batchId);
           break;
         }
       }
-      if (attempt >= 10) {
+      if (!created) {
         markVoucherCreated.run('failed', current.id);
         incFailed.run(batchId);
       }
@@ -5728,12 +5727,14 @@ router.get('/vouchers/batches/:id/print', requireAdminSession, (req, res) => {
   `).get(batchId);
   if (!batch) return res.status(404).send('Batch tidak ditemukan');
 
+  if (batch.status === 'creating') return res.status(409).send('Voucher sedang dibuat. Tunggu sampai selesai.');
   const vouchers = db.prepare(`
     SELECT code, password, profile_name, used_at
     FROM vouchers
-    WHERE batch_id = ?
+    WHERE batch_id = ? AND status IN ('created','used')
     ORDER BY code ASC
   `).all(batchId);
+  if (!vouchers.length) return res.status(409).send('Belum ada voucher berhasil dibuat di MikroTik. Periksa detail batch.');
 
   const settings = getSettings();
   res.set('Cache-Control','private, no-store');
@@ -5978,12 +5979,14 @@ router.get('/vouchers/batches/:id/export.csv', requireAdminSession, (req, res) =
   `).get(batchId);
   if (!batch) return res.status(404).send('Batch tidak ditemukan');
 
+  if (batch.status === 'creating') return res.status(409).send('Voucher sedang dibuat. Tunggu sampai selesai.');
   const vouchers = db.prepare(`
     SELECT code, password, profile_name, used_at
     FROM vouchers
-    WHERE batch_id = ?
+    WHERE batch_id = ? AND status IN ('created','used')
     ORDER BY code ASC
   `).all(batchId);
+  if (!vouchers.length) return res.status(409).send('Belum ada voucher berhasil dibuat di MikroTik. Periksa detail batch.');
 
   const lines = [];
   lines.push(['code', 'password', 'profile', 'validity', 'price', 'router', 'batch_id', 'created_at', 'used_at'].join(','));
@@ -6052,35 +6055,53 @@ router.get('/api/vouchers/batches/:id', requireAdmin, (req, res) => {
   res.json({ batch, vouchers });
 });
 
+function batchRouter(value) {
+  if (value) {
+    const id = Number(value);
+    if (!Number.isSafeInteger(id) || id < 1) throw Error('Router tidak valid');
+    return id;
+  }
+  return db.prepare('SELECT id FROM routers WHERE is_active=1 ORDER BY id LIMIT 1').get()?.id ?? null;
+}
+
+async function batchProfiles(routerId) {
+  const rows = await mikrotikService.getHotspotUserProfiles(routerId,true);
+  const plans = db.prepare('SELECT profile_name,price,validity FROM voucher_packages WHERE router_id=? AND is_active=1').all(routerId);
+  return summarizeProfiles(rows,plans);
+}
+
+const profileError = 'Gagal membaca profil. Periksa router yang dipilih, koneksi API dan izin baca MikroTik.';
+router.get('/api/vouchers/profiles', requireAdmin, async (req,res) => {
+  res.set('Cache-Control','no-store');
+  try {
+    const routerId = batchRouter(req.query.routerId);
+    res.json({routerId, profiles:await batchProfiles(routerId)});
+  } catch {
+    res.status(502).json({error:profileError});
+  }
+});
+
 router.post('/api/vouchers/batches', requireAdmin, express.json(), async (req, res) => {
   try {
-    const routerId = req.query.routerId ? Number(req.query.routerId) : null;
-    const profileName = String(req.body.profile || '').trim();
-    const qty = Math.max(1, Math.min(5000, Number(req.body.qty) || 0));
+    const routerId = batchRouter(req.query.routerId);
+    const profileName = String(req.body.profile || '');
+    const qty = Number(req.body.qty);
     const prefix = String(req.body.prefix || '').trim();
-    const codeLength = Math.max(4, Math.min(16, Number(req.body.codeLength) || 6));
+    const codeLength = Number(req.body.codeLength ?? 6);
     const mode = String(req.body.mode || 'voucher');
     const charset = String(req.body.charset || 'numbers');
-    const priceInput = req.body.price;
-    
-    if (!profileName) return res.status(400).json({ error: 'Profile wajib diisi' });
-    if (!qty) return res.status(400).json({ error: 'Jumlah voucher wajib diisi' });
-    if (prefix.length >= codeLength) return res.status(400).json({ error: 'Prefix terlalu panjang' });
-
-    const profiles = await mikrotikService.getHotspotUserProfiles(routerId);
-    const profile = profiles.find(p => p.name === profileName);
-    if (!profile) return res.status(400).json({ error: 'Profile Hotspot tidak ditemukan di MikroTik' });
-
-    const meta = parseMikhmonOnLogin(profile.onLogin || profile['on-login']);
-    if (!meta || !meta.validity) return res.status(400).json({ error: 'Profile belum memiliki metadata harga/durasi (Format Mikhmon)' });
-
+    if (!profileName.trim()) return res.status(400).json({error:'Pilih profil hotspot'});
+    if (!Number.isInteger(qty) || qty<1 || qty>5000) return res.status(400).json({error:'Jumlah voucher harus 1–5000'});
+    if (!Number.isInteger(codeLength) || codeLength<4 || codeLength>16 || prefix.length>=codeLength)
+      return res.status(400).json({error:'Periksa panjang kode (4–16) dan awalan.'});
+    let profiles;
+    try { profiles = await batchProfiles(routerId); }
+    catch { return res.status(502).json({error:profileError}); }
+    const profile = profiles.find(p=>p.name===profileName);
+    if (!profile) return res.status(400).json({error:'Profil tidak ditemukan di MikroTik. Muat ulang profil.'});
+    const {price,validity,error} = voucherTerms(profile,req.body);
+    if (error) return res.status(400).json({error});
     const createdBy = req.session?.isAdmin ? (req.session.adminUser || 'admin') : (req.session.cashierName || 'kasir');
-    let price = Number(meta.price || 0);
-    if (priceInput !== undefined && priceInput !== null && String(priceInput).trim() !== '') {
-      const p = Number(priceInput);
-      if (!Number.isFinite(p) || p < 0) return res.status(400).json({ error: 'Harga tidak valid' });
-      price = Math.floor(p);
-    }
 
     const now = new Date();
     const dd = String(now.getDate()).padStart(2, '0');
@@ -6093,8 +6114,7 @@ router.post('/api/vouchers/batches', requireAdmin, express.json(), async (req, r
       INSERT INTO voucher_batches (router_id, profile_name, qty_total, qty_created, qty_failed, price, validity, prefix, code_length, status, created_by, mode, charset)
       VALUES (?, ?, ?, 0, 0, ?, ?, ?, ?, 'creating', ?, ?, ?)
     `);
-    const batchRes = insertBatch.run(routerId, profileName, qty, price, meta.validity || '', prefix, codeLength, createdBy, mode, charset);
-    const batchId = Number(batchRes.lastInsertRowid);
+
 
     const insertVoucher = db.prepare(`
       INSERT INTO vouchers (batch_id, router_id, code, password, profile_name, comment, status)
@@ -6108,13 +6128,15 @@ router.post('/api/vouchers/batches', requireAdmin, express.json(), async (req, r
       const userCode = prefix + genCode(coreLen, charset);
       let passCode = userCode;
       if (mode === 'member') {
-        passCode = genCode(coreLen, charset);
+        do { passCode = genCode(coreLen, charset); } while (passCode === userCode);
       }
       return { userCode, passCode };
     };
 
     const initialVouchers = [];
+    let attempts = 0;
     while (initialVouchers.length < qty) {
+      if (++attempts > 1000 + qty*20) return res.status(409).json({error:'Kode unik tidak cukup. Tambah panjang kode.'});
       const generated = makeCode();
       if (codes.has(generated.userCode)) continue;
       if (exists.get(routerId, generated.userCode)) continue;
@@ -6123,11 +6145,14 @@ router.post('/api/vouchers/batches', requireAdmin, express.json(), async (req, r
     }
 
     const tx = db.transaction((items) => {
+      const result = insertBatch.run(routerId, profileName, qty, price, validity, prefix, codeLength, createdBy, mode, charset);
+      const batchId = Number(result.lastInsertRowid);
       for (const c of items) {
         insertVoucher.run(batchId, routerId, c.userCode, c.passCode, profileName, comment);
       }
+      return batchId;
     });
-    tx(initialVouchers);
+    const batchId = tx(initialVouchers);
 
     setImmediate(() => {
       createVoucherBatchAsync(batchId).catch(e => logger.error('[VoucherBatch] Error: ' + (e?.message || e)));
@@ -6152,8 +6177,8 @@ router.post('/api/vouchers/batches/:id/sync', requireAdmin, async (req, res) => 
       if (u?.name) byName.set(String(u.name), u);
     }
 
-    const list = db.prepare('SELECT id, code, used_at FROM vouchers WHERE batch_id = ?').all(batchId);
-    const updSeen = db.prepare("UPDATE vouchers SET last_seen_comment=?, last_seen_uptime=?, last_seen_at=(NOW_LOCAL()) WHERE id=?");
+    const list = db.prepare("SELECT id, code, used_at FROM vouchers WHERE batch_id = ? AND status NOT IN ('failed','pending')").all(batchId);
+    const updSeen = db.prepare("UPDATE vouchers SET status=CASE WHEN used_at IS NULL THEN 'created' ELSE 'used' END, last_seen_comment=?, last_seen_uptime=?, last_seen_at=(NOW_LOCAL()) WHERE id=?");
     const markUsed = db.prepare("UPDATE vouchers SET used_at=(NOW_LOCAL()), status='used', last_seen_comment=?, last_seen_uptime=?, last_seen_at=(NOW_LOCAL()) WHERE id=?");
     const markMissing = db.prepare("UPDATE vouchers SET status='missing', last_seen_at=(NOW_LOCAL()) WHERE id=?");
 
