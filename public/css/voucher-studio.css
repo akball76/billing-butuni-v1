@@ -58,7 +58,7 @@ summary{font-weight:650;font-size:13px}
 @media screen and (max-width:700px){main{grid-template-columns:1fr;margin:16px auto;padding:0 12px;gap:14px}header{padding:10px;gap:5px;font-size:12px}header button{padding:8px;font-size:11px}#preview{grid-row:1;max-height:43vh;overflow:auto}aside{padding:15px}}
 @media print{
  *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
- header,aside,.caption,#message,.chunks{display:none!important}
+ header,aside,.caption,#message,.chunks,.print-guide{display:none!important}
  body,main,#preview{display:block;margin:0;padding:0;background:white;max-width:none}
  #sheet,#sheet:is([data-mode="58"],[data-mode="80"]){padding:0;width:100%;box-shadow:none}
  #sheet:is([data-mode="58"],[data-mode="80"]){display:block}
@@ -74,10 +74,6 @@ summary{font-weight:650;font-size:13px}
 #sheet[data-mode="58"] .keys{flex:auto}
 #sheet:is([data-mode="58"],[data-mode="80"]) .keys b{font-size:12pt}
 #sheet:is([data-mode="58"],[data-mode="80"]) .heading{font-size:9pt}
-@media print{
- #sheet[data-mode=a4] .ticket{border-color:#617184}
- #sheet[data-mode=a4] .heading{border-bottom:1px solid #cad7e2}
-}
 .mini{display:none}
 #sheet[data-mode=f4]{display:grid;grid-template-columns:repeat(auto-fit,152px);justify-content:center;gap:4px;max-width:215mm;padding:4mm}
 #sheet[data-mode=f4] .ticket{display:block;overflow:visible;border:0;border-radius:0}

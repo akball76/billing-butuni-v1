@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Voucher Designer · <%= company %></title>
-<link rel="stylesheet" href="/css/voucher-studio.css?v=f4-2">
+<link rel="stylesheet" href="/css/voucher-studio.css?v=print-3">
 <style id="paper-rule"></style>
 <script defer src="/vendor/qrcode-1.5.1/build/qrcode.js"></script>
-<script defer src="/js/voucher-studio.js?v=f4-2"></script>
+<script defer src="/js/voucher-studio.js?v=print-3"></script>
 </head>
 <body>
 <header>
@@ -87,6 +87,7 @@
       Cetak setiap bagian secara terpisah. Urutan mengikuti kode voucher.
     </label>
   <% } %>
+  <p class="print-guide" id="print-guide"></p>
   <div id="message" role="status"></div>
   <div id="sheet" data-profile="<%= batch.profile_name %>" data-price="<%= Number(batch.price || 0) %>" data-validity="<%= batch.validity || batch.timelimit || '' %>" data-mode="a4" data-theme="fort">
     <template id="ticket-templates">

@@ -12,7 +12,9 @@ Buka **Voucher Hotspot → Voucher Designer** atau kunjungi /admin/vouchers/desi
 
 ## Mencetak kode asli
 
-Pada tabel batch pilih **Desain & cetak**. Pilihan **Cetak** lama tetap tersedia untuk template MKS, Simple, Minimal dan HTML. Jalankan sinkronisasi batch dahulu bila ingin memakai **Belum terpakai saja**. Filter ini mengikuti used_at pada database lokal. Voucher yang sudah dijual tetapi belum dipakai masih bisa lolos filter. Hindari menjual ulang kode yang sama.
+Klik **Simpan desain** di Voucher Designer. Di atas tabel batch, periksa **Template cetak → Voucher Designer** dan ukuran kertas tersimpan, lalu pilih **Desain & cetak** pada batch yang sesuai. Di pratinjau batch, klik **Cetak / PDF**. Gunakan alamat billing dan profil browser yang sama saat menyimpan dan mencetak.
+
+Tombol cetak mengikuti pilihan di atas tabel. Pilih Kartu klasik, MKS, Simple, Minimal atau HTML bila diperlukan. Pilihan tetap berlaku setelah halaman dimuat ulang. Menyimpan desain baru dari Voucher Designer akan mengaktifkan kembali desain tersebut untuk cetak batch. Jalankan sinkronisasi batch dahulu bila ingin memakai **Belum terpakai saja**. Filter ini mengikuti used_at pada database lokal. Voucher yang sudah dijual tetapi belum dipakai masih bisa lolos filter. Hindari menjual ulang kode yang sama.
 
 Batch besar dibagi menjadi bagian berisi maksimum 120 voucher sesuai urutan kode. Pilih dan cetak setiap bagian satu kali. Catat bagian yang telah dibagikan. Perubahan urutan tidak memengaruhi kode atau kuota.
 

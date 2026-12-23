@@ -109,3 +109,34 @@ test('Hotspot banners are embedded, escaped and available in preview and RouterO
     assert.doesNotMatch(loginPage(model,preview),/class="promo"/);
   }
 });
+
+test('Batch print follows a saved design, explicit choices and saves in another tab',()=>{
+  const source=fs.readFileSync(path.join(__dirname,'../views/admin/vouchers.ejs'),'utf8');
+  const store=new Map([['butuni.voucher.studio.v1',JSON.stringify({paper:'f4'})]]);
+  const options=['studio','cards','simple'].map(value=>({value,textContent:value}));
+  const selector={options,value:'cards',querySelector:()=>options[0],
+    get selectedOptions(){return options.filter(o=>o.value===this.value);}};
+  const label={};
+  const link={dataset:{batchPrint:'42'},querySelector:()=>label};
+  const listeners={};
+  const context={
+    localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},
+    document:{getElementById:()=>selector,querySelectorAll:()=>[link]},
+    window:{addEventListener:(event,handler)=>{listeners[event]=handler;}}
+  };
+  const selection=source.slice(source.indexOf('const studioKey ='),source.indexOf('function onProfileChanged()'));
+  const change=source.slice(source.indexOf('function onPrintStyleChanged()'),source.indexOf('function updateStats('));
+  vm.runInNewContext(selection+change,context);
+  assert.match(link.href,/42\/print\?style=studio/);
+  assert.match(options[0].textContent,/F4 tersimpan/);
+  selector.value='simple';
+  context.onPrintStyleChanged();
+  assert.match(link.href,/style=simple/);
+  selector.value='cards';
+  listeners.pageshow();
+  assert.equal(selector.value,'simple');
+  store.set('butuni.voucher.batch.style','studio');
+  listeners.storage({key:'butuni.voucher.batch.style'});
+  assert.match(link.href,/style=studio/);
+  assert.equal(label.textContent,'Desain & cetak');
+});

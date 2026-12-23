@@ -124,17 +124,19 @@
     </div>
 
     <div class="card">
+      <% const defaultPrint = settings.voucher_print_default_style || (settings.voucher_print_use_template ? 'template' : 'studio'); %>
       <div class="card-hd">
         <h6><i class="bi bi-list-check"></i> <%= t('admin.vouchers.batches.title', 'Batch Voucher') %></h6>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
           <div style="display:flex;gap:6px;align-items:center">
-            <span class="muted" style="font-size:12px"><%= t('admin.vouchers.print_style', 'Style Print') %></span>
+            <span class="muted" style="font-size:12px">Template cetak</span>
             <select class="fc" id="print_style" style="min-width:220px" onchange="onPrintStyleChanged()">
-              <option value="cards" <%= (settings.voucher_print_default_style || '') === 'cards' ? 'selected' : '' %>><%= t('admin.vouchers.print_style_cards', 'Kartu (Default)') %></option>
-              <option value="mks" <%= (settings.voucher_print_default_style || '') === 'mks' ? 'selected' : '' %>><%= t('admin.vouchers.print_style_mks', 'Template Jadi: MKS') %></option>
-              <option value="simple" <%= (settings.voucher_print_default_style || '') === 'simple' ? 'selected' : '' %>><%= t('admin.vouchers.print_style_simple', 'Template Jadi: Simple') %></option>
-              <option value="minimal" <%= (settings.voucher_print_default_style || '') === 'minimal' ? 'selected' : '' %>><%= t('admin.vouchers.print_style_minimal', 'Template Jadi: Minimal') %></option>
-              <option value="template" <%= (settings.voucher_print_default_style || '') === 'template' ? 'selected' : '' %>><%= t('admin.vouchers.print_style_custom', 'Template Custom (Editor)') %></option>
+              <option value="studio" <%= defaultPrint === 'studio' ? 'selected' : '' %>>Voucher Designer</option>
+              <option value="cards" <%= defaultPrint === 'cards' ? 'selected' : '' %>>Kartu klasik</option>
+              <option value="mks" <%= defaultPrint === 'mks' ? 'selected' : '' %>><%= t('admin.vouchers.print_style_mks', 'Template Jadi: MKS') %></option>
+              <option value="simple" <%= defaultPrint === 'simple' ? 'selected' : '' %>><%= t('admin.vouchers.print_style_simple', 'Template Jadi: Simple') %></option>
+              <option value="minimal" <%= defaultPrint === 'minimal' ? 'selected' : '' %>><%= t('admin.vouchers.print_style_minimal', 'Template Jadi: Minimal') %></option>
+              <option value="template" <%= defaultPrint === 'template' ? 'selected' : '' %>><%= t('admin.vouchers.print_style_custom', 'Template Custom (Editor)') %></option>
             </select>
           </div>
           <button class="btn btn-g btn-sm" onclick="openModal('voucherTemplateModal')"><i class="bi bi-layout-text-sidebar-reverse"></i> <%= t('admin.vouchers.template.btn', 'Template Print') %></button>
@@ -220,11 +222,12 @@
       <div class="fg" style="margin-bottom:12px">
         <label class="fl"><%= t('admin.vouchers.template.default_style', 'Default style print') %></label>
         <select class="fc" id="tpl_default_style">
-          <option value="cards" <%= (settings.voucher_print_default_style || '') === 'cards' ? 'selected' : '' %>><%= t('admin.vouchers.print_style_cards', 'Kartu (Default)') %></option>
-          <option value="mks" <%= (settings.voucher_print_default_style || '') === 'mks' ? 'selected' : '' %>><%= t('admin.vouchers.print_style_mks', 'Template Jadi: MKS') %></option>
-          <option value="simple" <%= (settings.voucher_print_default_style || '') === 'simple' ? 'selected' : '' %>><%= t('admin.vouchers.print_style_simple', 'Template Jadi: Simple') %></option>
-          <option value="minimal" <%= (settings.voucher_print_default_style || '') === 'minimal' ? 'selected' : '' %>><%= t('admin.vouchers.print_style_minimal', 'Template Jadi: Minimal') %></option>
-          <option value="template" <%= (settings.voucher_print_default_style || '') === 'template' ? 'selected' : '' %>><%= t('admin.vouchers.print_style_custom', 'Template Custom (Editor)') %></option>
+          <option value="studio" <%= defaultPrint === 'studio' ? 'selected' : '' %>>Voucher Designer</option>
+              <option value="cards" <%= defaultPrint === 'cards' ? 'selected' : '' %>>Kartu klasik</option>
+          <option value="mks" <%= defaultPrint === 'mks' ? 'selected' : '' %>><%= t('admin.vouchers.print_style_mks', 'Template Jadi: MKS') %></option>
+          <option value="simple" <%= defaultPrint === 'simple' ? 'selected' : '' %>><%= t('admin.vouchers.print_style_simple', 'Template Jadi: Simple') %></option>
+          <option value="minimal" <%= defaultPrint === 'minimal' ? 'selected' : '' %>><%= t('admin.vouchers.print_style_minimal', 'Template Jadi: Minimal') %></option>
+          <option value="template" <%= defaultPrint === 'template' ? 'selected' : '' %>><%= t('admin.vouchers.print_style_custom', 'Template Custom (Editor)') %></option>
         </select>
       </div>
       <div class="fg">
@@ -370,12 +373,35 @@
     } finally { reload.disabled = false; }
   }
 
-  (function initPrintStyle() {
-    const ps = document.getElementById('print_style');
-    if (!ps) return;
-    const current = String(ps.value || 'cards');
-    ps.value = current || 'cards';
-  })();
+  const studioKey = 'butuni.voucher.studio.v1';
+  const styleKey = 'butuni.voucher.batch.style';
+  const printSelector = document.getElementById('print_style');
+  function loadPrintStyle() {
+    const studio = printSelector.querySelector('[value="studio"]');
+    let saved, choice;
+    try {
+      saved = JSON.parse(localStorage.getItem(studioKey));
+      choice = localStorage.getItem(styleKey);
+    } catch {}
+    const paper = {f4:'F4',a4:'A4','58':'58 mm','80':'80 mm'}[saved?.paper];
+    studio.textContent = 'Voucher Designer · ' + (paper ? paper+' tersimpan' : 'F4');
+    const value = choice || (saved ? 'studio' : null);
+    if (value && [...printSelector.options].some(option=>option.value===value)) printSelector.value=value;
+    updatePrintLinks();
+  }
+  function updatePrintLinks() {
+    const style = printSelector.value || 'studio';
+    for (const link of document.querySelectorAll('a[data-batch-print]')) {
+      link.href = '/admin/vouchers/batches/'+link.dataset.batchPrint+'/print?style='+encodeURIComponent(style)+'&noprint=1';
+      link.title = printSelector.selectedOptions[0].textContent;
+      link.querySelector('span').textContent = style==='studio' ? 'Desain & cetak' : 'Cetak · '+printSelector.selectedOptions[0].textContent.replace('Template Jadi: ','');
+    }
+  }
+  loadPrintStyle();
+  window.addEventListener('storage', e=>{
+    if (!e.key || e.key===styleKey || e.key===studioKey) loadPrintStyle();
+  });
+  window.addEventListener('pageshow',loadPrintStyle);
 
   function onProfileChanged() {
     const raw = profilesCache.find(p=>p.name===document.getElementById('profileName').value);
@@ -459,9 +485,7 @@
       const qty = `${b.qty_created || 0}/${b.qty_total || 0}`;
       const used = `${b.used_count || 0}/${b.vouchers_count || 0}`;
       const routerName = b.router_name || I18N.defaultRouterName;
-      const selectedStyle = String(document.getElementById('print_style')?.value || 'cards');
       const printable = (status==='ready' || status==='partial') && Number(b.qty_created)>0;
-      const printHref = `/admin/vouchers/batches/${b.id}/print?style=${encodeURIComponent(selectedStyle)}&noprint=1`;
       return `
         <tr>
           <td class="mono">#${b.id}</td>
@@ -474,14 +498,14 @@
           <td style="display:flex;gap:6px;flex-wrap:wrap">
             <button class="btn btn-g btn-sm" onclick="openDetail(${b.id})"><i class="bi bi-eye"></i> ${I18N.actionDetail}</button>
             <button class="btn btn-g btn-sm" onclick="syncBatch(${b.id})"><i class="bi bi-arrow-repeat"></i> ${I18N.actionSync}</button>
-            ${printable ? `<a class="btn btn-p btn-sm" target="_blank" rel="noopener" href="/admin/vouchers/batches/${b.id}/print?style=studio"><i class="bi bi-palette"></i> Desain & cetak</a>
-            <a class="btn btn-g btn-sm" target="_blank" href="${printHref}"><i class="bi bi-printer"></i> ${I18N.actionPrint}</a>
+            ${printable ? `<a class="btn btn-p btn-sm" target="_blank" rel="noopener" data-batch-print="${b.id}"><i class="bi bi-printer"></i> <span>Desain & cetak</span></a>
             <a class="btn btn-g btn-sm" href="/admin/vouchers/batches/${b.id}/export.csv"><i class="bi bi-filetype-csv"></i> ${I18N.actionCsv}</a>` : status==='creating' ? 'Sedang dibuat…' : 'Gagal. Periksa izin tulis MikroTik.'}
             <button class="btn btn-g btn-sm" onclick="deleteBatch(${b.id}, '${status}')"><i class="bi bi-trash"></i> ${I18N.actionDelete}</button>
           </td>
         </tr>
       `;
     }).join('');
+    updatePrintLinks();
     updateStats(batches);
   }
 
@@ -502,15 +526,16 @@
       alert(I18N.templateSaved);
       closeModal('voucherTemplateModal');
       const ps = document.getElementById('print_style');
-      if (ps) ps.value = default_style || 'cards';
-      await reloadBatches();
+      if (ps) ps.value = default_style || 'studio';
+      onPrintStyleChanged();
     } catch (e) {
       alert(e.message);
     }
   }
 
   function onPrintStyleChanged() {
-    reloadBatches();
+    try { localStorage.setItem(styleKey,printSelector.value); } catch {}
+    updatePrintLinks();
   }
 
   function updateStats(batches) {

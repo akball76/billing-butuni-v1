@@ -5738,9 +5738,9 @@ router.get('/vouchers/batches/:id/print', requireAdminSession, (req, res) => {
 
   const settings = getSettings();
   res.set('Cache-Control','private, no-store');
-  if (req.query.style === 'studio') return voucherStudio(res,batch,vouchers);
   const requestedStyle = String(req.query.style || '').trim().toLowerCase();
-  const style = requestedStyle || String(settings.voucher_print_default_style || '').trim().toLowerCase() || (settings.voucher_print_use_template ? 'template' : 'cards');
+  const style = requestedStyle || String(settings.voucher_print_default_style || '').trim().toLowerCase() || (settings.voucher_print_use_template ? 'template' : 'studio');
+  if (style === 'studio') return voucherStudio(res,batch,vouchers);
 
   const escapeHtml = (s) => String(s ?? '').replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')

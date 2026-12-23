@@ -199,6 +199,8 @@
     }
     $('count').textContent = count+' / '+tickets.length+' voucher';
     $('print').disabled = !count || pending.size > 0;
+    const format = compact ? 'F4 · 215 × 330 mm · 5 kolom' : paper === 'a4' ? 'A4 · '+$('cols').value+' kolom' : 'Termal '+paper+' mm';
+    $('print-guide').textContent = 'Cetak '+format+' · Skala 100% · Matikan header dan footer browser. Aktifkan grafik latar untuk cetak berwarna.';
     $('paper-rule').textContent = compact ? '@page{size:215mm 330mm;margin:4mm}' : paper === 'a4' ? '@page{size:A4 portrait;margin:8mm}' :
       '@page{size:'+paper+'mm '+(paper==='58' ? 110:100)+'mm;margin:3mm}';
   }
@@ -259,7 +261,8 @@
     const prefs = Object.fromEntries(fields.map(id => [id,$(id)[prop($(id))]]));
     try {
       localStorage.setItem(key,JSON.stringify({...prefs,...assets,order,rules}));
-      message('Desain tersimpan di browser ini.');
+      localStorage.setItem('butuni.voucher.batch.style','studio');
+      message('Desain tersimpan dan dipilih untuk cetak batch di browser ini.');
     } catch { message('Gagal menyimpan. Periksa ruang penyimpanan atau gunakan gambar lebih kecil.'); }
   };
   $('reset').onclick = () => {
@@ -274,9 +277,9 @@
       message('Teks melebihi kartu F4. Pendekkan isian atau pilih A4 untuk kode panjang.');
       return;
     }
-    const logo = sheet.querySelector('img:not([hidden])');
-    if (logo) {
-      try { await logo.decode(); }
+    const logos = sheet.querySelectorAll($('paper').value==='f4' ? '.mini-logo:not([hidden])' : '.logo:not([hidden])');
+    if (logos.length) {
+      try { await Promise.all([...logos].map(img=>img.decode())); }
       catch { message('Logo belum siap dicetak. Pilih ulang gambar.'); return; }
     }
     window.print();

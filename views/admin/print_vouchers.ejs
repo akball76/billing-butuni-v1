@@ -137,7 +137,7 @@
   %>
   <div class="designer no-print">
     <label>Desain <select id="layout">
-      <% for (const [value,label] of Object.entries({cards:'Kartu Butuni',mks:'MKS',simple:'Simple',minimal:'Minimal',template:'HTML kustom'})) { %>
+      <% for (const [value,label] of Object.entries({studio:'Voucher Designer',cards:'Kartu klasik',mks:'MKS',simple:'Simple',minimal:'Minimal',template:'HTML kustom'})) { %>
         <option value="<%= value %>" <%= style === value ? 'selected' : '' %>><%= label %></option>
       <% } %>
     </select></label>
