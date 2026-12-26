@@ -622,6 +622,27 @@
             <div class="fg">
               <label class="fl">GenieACS API URL</label>
               <input class="fc" name="genieacs_url" value="<%= settings.genieacs_url || '' %>" placeholder="http://192.168.8.89:7557">
+              <small>Untuk instalasi Docker BUTUNI di VM yang sama, gunakan http://127.0.0.1:17557 dan kosongkan kedua kolom kredensial API.</small>
+              <div style="margin-top:10px">
+                <button type="button" class="btn btn-g" id="probeNbi">Uji koneksi tersimpan</button>
+                <span role="status" id="probeNbiResult"></span>
+              </div>
+              <script>
+                document.getElementById('probeNbi').addEventListener('click', async function () {
+                  const status = document.getElementById('probeNbiResult');
+                  this.disabled = true;
+                  status.textContent = 'Menghubungi GenieACS…';
+                  try {
+                    const response = await fetch('/admin/api/genieacs/test', {cache:'no-store'});
+                    const result = await response.json();
+                    status.textContent = result.message + (result.deviceCount == null ? '' : ' ' + result.deviceCount + ' perangkat.');
+                  } catch {
+                    status.textContent = 'Tes gagal. Periksa koneksi ke billing dan sesi admin.';
+                  } finally {
+                    this.disabled = false;
+                  }
+                });
+              </script>
             </div>
             <div class="form-row">
               <div class="fg">

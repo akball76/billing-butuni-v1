@@ -1,0 +1,53 @@
+name: butuni-acs
+x-acs: &acs
+  image: butuni-genieacs:1.2.16
+  pull_policy: never
+  init: true
+  restart: unless-stopped
+  depends_on:
+    mongo:
+      condition: service_healthy
+  environment: &config
+    GENIEACS_MONGODB_CONNECTION_URL: mongodb://mongo:27017/genieacs
+    GENIEACS_CWMP_WORKER_PROCESSES: "1"
+    GENIEACS_NBI_WORKER_PROCESSES: "1"
+    GENIEACS_UI_WORKER_PROCESSES: "1"
+    GENIEACS_FS_WORKER_PROCESSES: "1"
+    GENIEACS_CWMP_INTERFACE: 0.0.0.0
+    GENIEACS_NBI_INTERFACE: 0.0.0.0
+    GENIEACS_UI_INTERFACE: 0.0.0.0
+    GENIEACS_FS_INTERFACE: 0.0.0.0
+services:
+  mongo:
+    image: mongo:8.0
+    command: ["mongod", "--bind_ip_all", "--wiredTigerCacheSizeGB", "0.25"]
+    restart: unless-stopped
+    volumes:
+      - database:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand({ping:1}).ok"]
+      interval: 10s
+      start_period: 30s
+      timeout: 10s
+      retries: 5
+  cwmp:
+    <<: *acs
+    command: genieacs-cwmp
+    ports: ["${CWMP_BIND:-127.0.0.1}:17547:7547"]
+  nbi:
+    <<: *acs
+    command: genieacs-nbi
+    ports: ["127.0.0.1:17557:7557"]
+  fs:
+    <<: *acs
+    command: genieacs-fs
+    ports: ["127.0.0.1:17567:7567"]
+  ui:
+    <<: *acs
+    command: genieacs-ui
+    environment:
+      <<: *config
+      GENIEACS_UI_JWT_SECRET: ${UI_SECRET:?Jalankan scripts/genieacs.sh}
+    ports: ["127.0.0.1:3300:3000"]
+volumes:
+  database:

@@ -290,25 +290,7 @@ router.post('/test-connection/:service', requireSuperAdmin, async (req, res) => 
  * Test GenieACS connection
  */
 async function testGenieACSConnection() {
-  try {
-    const axios = require('axios');
-    const url = getSetting('genieacs_url');
-    const username = getSetting('genieacs_username');
-    const password = getSetting('genieacs_password');
-
-    if (!url || !username || !password) {
-      return { success: false, message: 'GenieACS credentials not configured' };
-    }
-
-    const response = await axios.get(`${url}/devices`, {
-      auth: { username, password },
-      timeout: 5000
-    });
-
-    return { success: true, message: 'GenieACS connection successful' };
-  } catch (error) {
-    return { success: false, message: `GenieACS connection failed: ${error.message}` };
-  }
+  return require('../services/genieacsHealth')();
 }
 
 /**

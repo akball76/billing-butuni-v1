@@ -5328,22 +5328,7 @@ router.post('/api/genieacs/settings', requireAdmin, async (req, res) => {
 });
 
 router.get('/api/genieacs/test', requireAdmin, async (req, res) => {
-  try {
-    const genieacs = require('../config/genieacs');
-    const devices = await genieacs.getDevices();
-    
-    res.json({ 
-      success: true, 
-      message: 'Koneksi ke GenieACS berhasil!',
-      deviceCount: devices.length
-    });
-  } catch (error) {
-    logger.error('[API] Error testing GenieACS connection:', error);
-    res.json({ 
-      success: false, 
-      message: 'Koneksi gagal: ' + error.message 
-    });
-  }
+  res.json(await require('../services/genieacsHealth')());
 });
 
 // ─── API ROUTES (existing) ──────────────────────────────────────────────────
